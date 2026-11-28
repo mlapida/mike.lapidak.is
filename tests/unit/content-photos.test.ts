@@ -16,7 +16,8 @@ interface PhotoData {
     imgWidth?: unknown;
     imgHeight?: unknown;
     gps?: { lat?: unknown; lng?: unknown };
-    immichId?: unknown;
+    glassId?: unknown;
+    glassUrl?: unknown;
   };
 }
 
@@ -55,17 +56,19 @@ describe('content/photos', () => {
     }
   });
 
-  it('every photo has non-empty location string', () => {
+  it('location when present is a non-empty string', () => {
     for (const p of photos) {
+      if (p.data.location === undefined) continue;
       expect(typeof p.data.location).toBe('string');
       expect((p.data.location as string).length).toBeGreaterThan(0);
     }
   });
 
-  it('every photo image starts with https://', () => {
+  it('every photo image is served from the Glass CDN', () => {
+    // astro.config.mjs only authorises cdn.glass.photo for remote images.
     for (const p of photos) {
       expect(typeof p.data.image).toBe('string');
-      expect(p.data.image as string).toMatch(/^https:\/\//);
+      expect(p.data.image as string).toMatch(/^https:\/\/cdn\.glass\.photo\//);
     }
   });
 
@@ -117,10 +120,22 @@ describe('content/photos', () => {
     }
   });
 
-  it('immichId when present matches loose UUID pattern', () => {
+  it('every photo has a unique alphanumeric glassId', () => {
+    const ids = photos.map(p => p.data.glassId);
+    for (const id of ids) expect(id as string).toMatch(/^[A-Za-z0-9]{10,40}$/);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('file name (URL slug) is the lowercased glassId', () => {
+    for (const p of photos) expect(p.slug).toBe((p.data.glassId as string).toLowerCase());
+  });
+
+  it('glassUrl when present points at the photo on glass.photo', () => {
     for (const p of photos) {
-      if (p.data.immichId !== undefined) {
-        expect(p.data.immichId as string).toMatch(/^[0-9a-f-]{36}$/);
+      if (p.data.glassUrl !== undefined) {
+        expect(p.data.glassUrl as string).toBe(
+          `https://glass.photo/lap/${p.data.glassId}`
+        );
       }
     }
   });

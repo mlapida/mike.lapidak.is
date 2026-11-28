@@ -22,12 +22,15 @@ export async function getStaticPaths() {
 }
 
 const { photo, prev, next } = Astro.props;
-const { title, date, location, gps, camera, lens, aperture, shutter, iso, image, collection, imgWidth, imgHeight } = photo.data;
+const { title, date, location, gps, camera, lens, aperture, shutter, iso, focalLength, image, collection, imgWidth, imgHeight, glassUrl } = photo.data;
 
+// Frontmatter dates are calendar days (midnight UTC); format in UTC so a
+// build machine west of Greenwich doesn't render the previous day.
 const dateFormatted = date.toLocaleDateString('en-US', {
   month: 'long',
   day: 'numeric',
   year: 'numeric',
+  timeZone: 'UTC',
 });
 
 const dateISO = date.toISOString().split('T')[0];
@@ -38,9 +41,10 @@ const exifFields = [
   aperture ? { label: 'Aperture', value: `f/${aperture}` } : null,
   shutter ? { label: 'Shutter', value: shutter } : null,
   iso ? { label: 'ISO', value: String(iso) } : null,
+  focalLength ? { label: 'Focal length', value: focalLength } : null,
 ].filter(Boolean) as { label: string; value: string }[];
 
-const descParts = [location, dateFormatted];
+const descParts = [location, dateFormatted].filter(Boolean) as string[];
 if (camera) descParts.push(camera);
 const description = `${title} · ${descParts.join(' · ')}`;
 
@@ -56,11 +60,16 @@ const jsonLd = {
   contentUrl: imageAbsolute,
   url: pageUrl,
   dateCreated: dateISO,
-  locationCreated: {
-    '@type': 'Place',
-    name: location,
-    ...(gps ? { geo: { '@type': 'GeoCoordinates', latitude: gps.lat, longitude: gps.lng } } : {}),
-  },
+  ...(location || gps
+    ? {
+        locationCreated: {
+          '@type': 'Place',
+          ...(location ? { name: location } : {}),
+          ...(gps ? { geo: { '@type': 'GeoCoordinates', latitude: gps.lat, longitude: gps.lng } } : {}),
+        },
+      }
+    : {}),
+  ...(glassUrl ? { sameAs: glassUrl } : {}),
   creator: {
     '@type': 'Person',
     name: 'Mike Lapidakis',
@@ -112,8 +121,8 @@ const jsonLd = {
 
         <!-- Location + Date -->
         <p class="meta-location">
-          <span>{location}</span>
-          <span class="meta-sep">·</span>
+          {location && <span>{location}</span>}
+          {location && <span class="meta-sep">·</span>}
           <span>{dateFormatted}</span>
         </p>
 
@@ -137,8 +146,14 @@ const jsonLd = {
             data-lat={String(gps.lat)}
             data-lng={String(gps.lng)}
             role="img"
-            aria-label={`Map of ${location}`}
+            aria-label={location ? `Map of ${location}` : 'Map of photo location'}
           ></div>
+        )}
+
+        {glassUrl && (
+          <p class="glass-link">
+            <a href={glassUrl} target="_blank" rel="noopener">View on Glass <span aria-hidden="true">↗</span></a>
+          </p>
         )}
 
         <!-- Prev / Next -->
@@ -343,6 +358,24 @@ const jsonLd = {
     border-radius: var(--radius-lg);
     overflow: hidden;
     border: 1px solid var(--color-border);
+  }
+
+  /* Glass permalink */
+  .glass-link {
+    margin: 0;
+    font-size: 0.8rem;
+  }
+
+  .glass-link a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+    transition: color var(--dur-fast) ease;
+  }
+
+  @media (hover: hover) {
+    .glass-link a:hover {
+      color: var(--color-accent);
+    }
   }
 
   /* Prev/Next nav */
