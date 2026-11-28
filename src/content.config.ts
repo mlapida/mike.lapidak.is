@@ -7,7 +7,8 @@ const photos = defineCollection({
   schema: z.object({
     title: z.string(),
     date: z.date(),
-    location: z.string(),
+    // Glass exposes no location/GPS; these come from src/data/photo-overrides.json.
+    location: z.string().optional(),
     gps: z.object({
       lat: z.number(),
       lng: z.number(),
@@ -17,13 +18,15 @@ const photos = defineCollection({
     aperture: z.string().optional(),
     shutter: z.string().optional(),
     iso: z.number().optional(),
+    focalLength: z.string().optional(),
     image: z.string(),
     imgWidth: z.number().optional(),
     imgHeight: z.number().optional(),
     featured: z.boolean().default(false),
     orientation: z.enum(['landscape', 'portrait', 'square']).default('landscape'),
     collection: z.string().optional(),
-    immichId: z.string().optional(),
+    glassId: z.string(),
+    glassUrl: z.string().url().optional(),
   }),
 });
 

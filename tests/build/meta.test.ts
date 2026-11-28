@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { requireDist } from '../helpers/dist.js';
 import { loadHtml } from '../helpers/parse-html.js';
+import { SAMPLE_PHOTO } from '../helpers/photos.js';
 
 beforeAll(() => {
   requireDist();
@@ -68,32 +69,40 @@ describe('Work page meta tags', () => {
   });
 });
 
-describe('Photo detail meta tags (l1003743)', () => {
-  it('<title> is "L1003743 · Mike Lapidakis"', () => {
-    const $ = loadHtml('photography/l1003743/index.html');
-    expect($('title').text()).toBe('L1003743 · Mike Lapidakis');
+describe('Photo detail meta tags (sample synced photo)', () => {
+  const page = `photography/${SAMPLE_PHOTO.slug}/index.html`;
+  const { title, date, camera, location } = SAMPLE_PHOTO.data;
+
+  it('<title> is "<photo title> · Mike Lapidakis"', () => {
+    const $ = loadHtml(page);
+    expect($('title').text()).toBe(`${title} · Mike Lapidakis`);
   });
 
-  it('og:description contains location, year, and camera brand', () => {
-    const $ = loadHtml('photography/l1003743/index.html');
+  it('og:description contains year, camera and (when set) location', () => {
+    const $ = loadHtml(page);
     const desc = $('meta[property="og:description"]').attr('content') ?? '';
-    expect(desc).toContain('Quinze-Vingts, France');
-    expect(desc).toContain('2026');
-    expect(desc).toContain('LEICA');
+    expect(desc).toContain(String(new Date(date).getUTCFullYear()));
+    expect(desc).toContain(camera);
+    if (location) expect(desc).toContain(location);
+    expect(desc).not.toContain('undefined');
   });
 
-  it('og:image contains r2.dev and starts with https://', () => {
-    const $ = loadHtml('photography/l1003743/index.html');
+  it('og:image is the Glass CDN URL', () => {
+    const $ = loadHtml(page);
     const img = $('meta[property="og:image"]').attr('content') ?? '';
-    expect(img).toMatch(/^https:\/\//);
-    expect(img).toContain('r2.dev');
+    expect(img).toMatch(/^https:\/\/cdn\.glass\.photo\//);
   });
 
-  it('canonical href is https://mike.lapidak.is/photography/l1003743/', () => {
-    const $ = loadHtml('photography/l1003743/index.html');
+  it('canonical href is the photo page URL', () => {
+    const $ = loadHtml(page);
     expect($('link[rel="canonical"]').attr('href')).toBe(
-      'https://mike.lapidak.is/photography/l1003743/'
+      `https://mike.lapidak.is/photography/${SAMPLE_PHOTO.slug}/`
     );
+  });
+
+  it('links back to the photo on Glass', () => {
+    const $ = loadHtml(page);
+    expect($('.glass-link a').attr('href')).toBe(SAMPLE_PHOTO.data.glassUrl);
   });
 });
 
@@ -166,7 +175,7 @@ describe('No em-dash in any rendered page <title>', () => {
     'posts/index.html',
     'posts/2/index.html',
     'posts/review-weatherflow-tempest-weather-station/index.html',
-    'photography/l1003743/index.html',
+    `photography/${SAMPLE_PHOTO.slug}/index.html`,
   ];
 
   it.each(pages)('%s title uses no em-dash or en-dash', (page) => {
@@ -191,7 +200,7 @@ describe('Nav active state', () => {
   });
 
   it('photo detail: exactly 1 active link, href is /photography', () => {
-    const $ = loadHtml('photography/l1003743/index.html');
+    const $ = loadHtml(`photography/${SAMPLE_PHOTO.slug}/index.html`);
     const active = $('.nav__link--active');
     expect(active.length).toBe(1);
     expect(active.attr('href')).toBe('/photography');

@@ -78,7 +78,7 @@ const { name, photos } = Astro.props;
                 />
                 <div class="photo-overlay">
                   <span class="photo-title">{photo.data.title}</span>
-                  <span class="photo-location">{photo.data.location}</span>
+                  {photo.data.location && <span class="photo-location">{photo.data.location}</span>}
                 </div>
               </a>
             );

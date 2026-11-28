@@ -11,7 +11,8 @@ export default defineConfig({
   // Preserve HTML-aware spacing between inline elements (the Astro 6 default).
   compressHTML: true,
   image: {
-    domains: ['pub-1925a6f6efeb4b71bc918d8041c946c6.r2.dev'],
+    // Photos are hotlinked from Glass's CDN and optimised at build time.
+    domains: ['cdn.glass.photo'],
   },
   markdown: {
     processor: unified({ rehypePlugins: [rehypePostImages] }),

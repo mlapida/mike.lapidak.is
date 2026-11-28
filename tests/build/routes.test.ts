@@ -2,26 +2,8 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { existsSync, readdirSync } from 'node:fs';
 import { requireDist, distPath } from '../helpers/dist.js';
 import { loadHtml } from '../helpers/parse-html.js';
+import { PHOTO_SLUGS, COLLECTION_SLUGS } from '../helpers/photos.js';
 
-const PHOTO_SLUGS = [
-  'l1000444',
-  'img-0273',
-  'l1003968',
-  'l1003807',
-  'l1003743',
-  'l1004275',
-  'l1004181',
-  'l1004166',
-  'l1003908',
-  'l1003683',
-  'l1003565',
-  'l1003364',
-  'l1004462',
-  'l1003243',
-  'l1003144',
-  'l1003111',
-  'l1002868',
-];
 
 beforeAll(() => {
   requireDist();
@@ -50,26 +32,22 @@ describe('photo detail routes', () => {
     expect(existsSync(distPath('photography', slug, 'index.html'))).toBe(true);
   });
 
-  it('exactly 17 photo directories under dist/photography/ (excluding collection/)', () => {
+  it('one photo directory per content file under dist/photography/ (excluding collection/)', () => {
     const entries = readdirSync(distPath('photography'), { withFileTypes: true });
     const dirs = entries.filter(e => e.isDirectory() && e.name !== 'collection');
-    expect(dirs.length).toBe(17);
+    expect(dirs.length).toBe(PHOTO_SLUGS.length);
   });
 });
 
 describe('collection routes', () => {
-  it('dist/photography/collection/paris-2026/index.html exists', () => {
-    expect(existsSync(distPath('photography', 'collection', 'paris-2026', 'index.html'))).toBe(true);
+  it.each(COLLECTION_SLUGS)('dist/photography/collection/%s/index.html exists', (slug) => {
+    expect(existsSync(distPath('photography', 'collection', slug, 'index.html'))).toBe(true);
   });
 
-  it('dist/photography/collection/immich-test/index.html exists', () => {
-    expect(existsSync(distPath('photography', 'collection', 'immich-test', 'index.html'))).toBe(true);
-  });
-
-  it('exactly 2 collection directories under dist/photography/collection/', () => {
+  it('one collection directory per Glass series under dist/photography/collection/', () => {
     const entries = readdirSync(distPath('photography', 'collection'), { withFileTypes: true });
     const dirs = entries.filter(e => e.isDirectory());
-    expect(dirs.length).toBe(2);
+    expect(dirs.length).toBe(COLLECTION_SLUGS.length);
   });
 });
 

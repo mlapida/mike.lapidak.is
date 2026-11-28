@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { requireDist } from '../helpers/dist.js';
 import { extractJsonLd } from '../helpers/parse-html.js';
+import { PHOTO_SLUGS, SAMPLE_PHOTO } from '../helpers/photos.js';
 
 beforeAll(() => {
   requireDist();
@@ -37,66 +38,60 @@ describe('Homepage Person JSON-LD', () => {
   });
 });
 
-describe('Photo detail JSON-LD (l1003743)', () => {
+describe('Photo detail JSON-LD (sample synced photo)', () => {
+  const page = `photography/${SAMPLE_PHOTO.slug}/index.html`;
+  const data = SAMPLE_PHOTO.data;
+  const photo = () =>
+    extractJsonLd(page).find((b: any) => b['@type'] === 'Photograph') as any;
+
   it('@type is Photograph', () => {
-    const blocks = extractJsonLd('photography/l1003743/index.html');
-    const photo = blocks.find((b: any) => b['@type'] === 'Photograph') as any;
-    expect(photo).toBeDefined();
+    expect(photo()).toBeDefined();
   });
 
-  it('name is L1003743', () => {
-    const blocks = extractJsonLd('photography/l1003743/index.html');
-    const photo = blocks.find((b: any) => b['@type'] === 'Photograph') as any;
-    expect(photo.name).toBe('L1003743');
+  it('name is the photo title', () => {
+    expect(photo().name).toBe(data.title);
   });
 
-  it('contentUrl starts with https://', () => {
-    const blocks = extractJsonLd('photography/l1003743/index.html');
-    const photo = blocks.find((b: any) => b['@type'] === 'Photograph') as any;
-    expect(photo.contentUrl).toMatch(/^https:\/\//);
+  it('contentUrl is the Glass CDN image', () => {
+    expect(photo().contentUrl).toBe(data.image);
   });
 
-  it('url is https://mike.lapidak.is/photography/l1003743 (no trailing slash)', () => {
-    const blocks = extractJsonLd('photography/l1003743/index.html');
-    const photo = blocks.find((b: any) => b['@type'] === 'Photograph') as any;
-    expect(photo.url).toBe('https://mike.lapidak.is/photography/l1003743');
+  it('url is the photo page URL (no trailing slash)', () => {
+    expect(photo().url).toBe(`https://mike.lapidak.is/photography/${SAMPLE_PHOTO.slug}`);
   });
 
   it('dateCreated matches YYYY-MM-DD format', () => {
-    const blocks = extractJsonLd('photography/l1003743/index.html');
-    const photo = blocks.find((b: any) => b['@type'] === 'Photograph') as any;
-    expect(photo.dateCreated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(photo().dateCreated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
-  it('locationCreated has @type Place and correct name', () => {
-    const blocks = extractJsonLd('photography/l1003743/index.html');
-    const photo = blocks.find((b: any) => b['@type'] === 'Photograph') as any;
-    expect(photo.locationCreated['@type']).toBe('Place');
-    expect(photo.locationCreated.name).toBe('Quinze-Vingts, France');
+  it('locationCreated reflects location/gps overrides, and is omitted without them', () => {
+    const loc = photo().locationCreated;
+    if (!data.location && !data.gps) {
+      expect(loc).toBeUndefined();
+      return;
+    }
+    expect(loc['@type']).toBe('Place');
+    if (data.location) expect(loc.name).toBe(data.location);
+    if (data.gps) {
+      expect(loc.geo['@type']).toBe('GeoCoordinates');
+      expect(loc.geo.latitude).toBeCloseTo(data.gps.lat, 4);
+      expect(loc.geo.longitude).toBeCloseTo(data.gps.lng, 4);
+    }
   });
 
-  it('locationCreated.geo has @type GeoCoordinates with correct lat/lng', () => {
-    const blocks = extractJsonLd('photography/l1003743/index.html');
-    const photo = blocks.find((b: any) => b['@type'] === 'Photograph') as any;
-    const geo = photo.locationCreated.geo;
-    expect(geo['@type']).toBe('GeoCoordinates');
-    expect(geo.latitude).toBeCloseTo(48.851028, 4);
-    expect(geo.longitude).toBeCloseTo(2.362378, 4);
+  it('sameAs is the Glass permalink', () => {
+    expect(photo().sameAs).toBe(data.glassUrl);
   });
 
   it('creator is Person with name Mike Lapidakis and site url', () => {
-    const blocks = extractJsonLd('photography/l1003743/index.html');
-    const photo = blocks.find((b: any) => b['@type'] === 'Photograph') as any;
-    expect(photo.creator['@type']).toBe('Person');
-    expect(photo.creator.name).toBe('Mike Lapidakis');
-    expect(photo.creator.url).toBe('https://mike.lapidak.is');
+    expect(photo().creator['@type']).toBe('Person');
+    expect(photo().creator.name).toBe('Mike Lapidakis');
+    expect(photo().creator.url).toBe('https://mike.lapidak.is');
   });
 });
 
 describe('Photo pages each have exactly 1 Photograph JSON-LD block', () => {
-  const slugs = ['img-0273', 'l1000444', 'l1002868', 'l1003743', 'l1004462'];
-
-  it.each(slugs)('photography/%s has 1 Photograph block', (slug) => {
+  it.each(PHOTO_SLUGS)('photography/%s has 1 Photograph block', (slug) => {
     const blocks = extractJsonLd(`photography/${slug}/index.html`);
     const photoBlocks = blocks.filter((b: any) => b['@type'] === 'Photograph');
     expect(photoBlocks.length).toBe(1);

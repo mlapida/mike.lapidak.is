@@ -1,28 +1,8 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { requireDist, distPath } from '../helpers/dist.js';
+import { PHOTO_SLUGS, COLLECTION_SLUGS } from '../helpers/photos.js';
 
-const PHOTO_SLUGS = [
-  'l1000444',
-  'img-0273',
-  'l1003968',
-  'l1003807',
-  'l1003743',
-  'l1004275',
-  'l1004181',
-  'l1004166',
-  'l1003908',
-  'l1003683',
-  'l1003565',
-  'l1003364',
-  'l1004462',
-  'l1003243',
-  'l1003144',
-  'l1003111',
-  'l1002868',
-];
-
-const COLLECTION_SLUGS = ['paris-2026', 'immich-test'];
 
 const POST_SLUGS_SAMPLE = [
   'review-weatherflow-tempest-weather-station',
@@ -105,12 +85,12 @@ describe('sitemap-0.xml', () => {
     expect(sitemap0).not.toMatch(/<loc>[^<]+\.md<\/loc>/);
   });
 
-  it('total <loc> count is 49', () => {
+  it('total <loc> count matches pages, photos, collections and posts', () => {
     // 4 top-level (/, /photography/, /posts/, /work/)
-    // + 17 photo details + 2 collection pages
+    // + one per photo + one per collection (both from synced Glass content)
     // + 24 post details + 2 pagination pages (/posts/2/, /posts/3/)
     const matches = sitemap0.match(/<loc>/g);
-    expect(matches?.length).toBe(49);
+    expect(matches?.length).toBe(4 + PHOTO_SLUGS.length + COLLECTION_SLUGS.length + 24 + 2);
   });
 
   it('all <loc> entries start with https://mike.lapidak.is', () => {
