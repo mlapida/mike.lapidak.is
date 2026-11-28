@@ -139,7 +139,9 @@ Photos come from the public Glass profile [glass.photo/lap](https://glass.photo/
 2. Fetches each photo page and reads the `post` object from its Next.js `__NEXT_DATA__` (EXIF, original size, series, CDN renditions)
 3. Merges hand-written overrides from `src/data/photo-overrides.json`
 4. Writes `src/content/photos/{slug}.md`; removes `.md` files for photos no longer on Glass
-5. Does **not** commit or push; commit the result to trigger a Cloudflare Pages rebuild
+5. Does **not** commit or push by itself
+
+**Automation:** `.github/workflows/sync-photos.yml` runs the sync daily at 13:17 UTC (and on demand from the Actions tab). If photos changed, it runs `npm run test:ci` and pushes a `content(photos): sync from Glass (+added ~updated -removed)` commit straight to `main`, which triggers the Pages deploy. A red run means Glass was unreachable, its markup changed, the mass-delete guard tripped, or the build/tests failed; nothing is pushed in that case. Override edits are picked up on the next daily run, or run the sync locally and commit.
 
 **Collections** are Glass **series** (hidden series are ignored). Photos outside a series are singles.
 
@@ -301,7 +303,6 @@ Photo and collection expectations in the build tests are derived from `src/conte
 
 ## Pending
 
-- Scheduled Glass sync (e.g. a GitHub Action that runs `npm run sync` and opens a PR or commits)
 - 301 redirects from empty.coffee to mike.lapidak.is/posts (with `cacheing → caching` remap for one URL)
 - Vault → repo posts sync script (so future writing flows from Obsidian without manual export)
 - Custom Giscus theme CSS (paper/ink palette parity inside the iframe) — currently using giscus's built-in `light` / `dark`. To wire a custom theme: host CSS at `/public/giscus-{light,dark}.css`, point `themeLight`/`themeDark` in `src/config/site.ts` at absolute URLs, and re-add `security.allowedDomains: [{ hostname: 'giscus.app', protocol: 'https' }]` in `astro.config.mjs` so Astro's dev `secFetchMiddleware` doesn't 403 the cross-origin stylesheet fetch.

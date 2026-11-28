@@ -55,7 +55,7 @@ existing build and preview check.
 
 ## Photo Sync
 
-Photos are published on [Glass](https://glass.photo/lap) and synced into `src/content/photos/*.md`. No credentials are needed.
+Photos are published on [Glass](https://glass.photo/lap) and synced into `src/content/photos/*.md`. No credentials are needed. A GitHub Action (`.github/workflows/sync-photos.yml`) runs the sync daily and pushes any changes to `main` after the build and tests pass; run it manually from the Actions tab, or locally:
 
 ```bash
 npm run sync:dry             # dry run · no writes
