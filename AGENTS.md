@@ -75,7 +75,7 @@ Accessible via Tailscale at port 4321. `vite.server.allowedHosts: ['.ts.net']` i
 | `src/pages/rss.xml.ts` | RSS 2.0 feed at `/rss.xml`; descriptions, pubDates, categories from tags, feature-image enclosures |
 | `src/pages/llms.txt.ts` | `/llms.txt` per llmstxt.org; pulls posts from the collection and spotlight publications from `src/data/work.ts` |
 | `src/content.config.ts` | Photo + post collection schemas (Content Layer API: `glob` loader, `z` from `astro/zod`) |
-| `src/index.ts` | Cloudflare Worker handler · `/api/health` + `/api/contact` placeholder endpoints |
+| `workers/empty-coffee-redirects/` | Separate Cloudflare Worker that 301s `empty.coffee` to `/posts/<slug>/`; deployed manually with `npx wrangler deploy` from that directory |
 
 ## Editable Content Files
 
@@ -129,7 +129,7 @@ These files contain site content and can be edited independently of the Astro te
 
 **Body images** live at `public/post-images/<slug>/<filename>` (stable URLs so the `/posts/<slug>.md` companion routes keep working; a rehype plugin at `src/lib/rehype-post-images.mjs` adds width/height + lazy loading at build). **Feature/hero images** live at `src/assets/post-images/<slug>/feature.<ext>` and run through Astro's image pipeline; `src/lib/feature-images.ts` maps the frontmatter `feature_image` path (still `/post-images/<slug>/feature.<ext>`, used as an identifier) to the imported asset. The detail page renders the feature image at the top of the article (16:9, `object-fit: cover`); OG/Twitter, Article JSON-LD, and the RSS enclosure share one pipeline-generated 1200px JPEG.
 
-**Slug note:** all post slugs are path-preserving from the original empty.coffee URLs **except** `nextdns-cacheing-unifi-dream-machine` → `nextdns-caching-unifi-dream-machine` (typo correction). When configuring the empty.coffee → mike.lapidak.is 301 redirects, that one URL needs an explicit remap.
+**Slug note:** all post slugs are path-preserving from the original empty.coffee URLs **except** `nextdns-cacheing-unifi-dream-machine` → `nextdns-caching-unifi-dream-machine` (typo correction). The redirect Worker in `workers/empty-coffee-redirects/` handles that remap explicitly.
 
 ## Photo Sync Pipeline
 
@@ -275,7 +275,7 @@ Don't reintroduce `html::after { position: fixed; inset: 0 }` for any reason. Do
 
 ## Test Suite
 
-Run with `npx vitest run` (237 tests across 10 files). Tests require a completed `npm run build` first · build tests read from `dist/`.
+Run with `npx vitest run` (11 files: 6 unit, 5 build). Tests require a completed `npm run build` first · build tests read from `dist/`.
 
 ### Unit tests (`tests/unit/`) · no build required
 
@@ -291,18 +291,18 @@ Run with `npx vitest run` (237 tests across 10 files). Tests require a completed
 
 | File | What it covers |
 |------|---------------|
-| `routes.test.ts` | Top-level pages + `404.html`, all 17 photo detail routes, both collection routes; `/posts/` index + pagination (`/posts/2/`, `/posts/3/`); 24 published post detail dirs; every detail has a sibling `.md` companion; `/rss.xml` exists; post-detail hero renders from `/_astro/feature.*` with srcset + fetchpriority; homepage Writing feed thumbnails are pipeline-generated `/_astro/feature.*.webp` |
+| `routes.test.ts` | Top-level pages + `404.html`, every photo detail and collection route (derived from `src/content/photos`); `/posts/` index + pagination (`/posts/2/`, `/posts/3/`); 24 published post detail dirs; every detail has a sibling `.md` companion; `/rss.xml` exists; post-detail hero renders from `/_astro/feature.*` with srcset + fetchpriority; homepage Writing feed thumbnails are pipeline-generated `/_astro/feature.*.webp` |
 | `sitemap.test.ts` | `sitemap-index.xml` and `sitemap-0.xml` structure; total `<loc>` count is 49; contains `/posts/`, `/posts/2/`, `/posts/3/`, sample post slugs, all photos and collections; does NOT contain `/rss.xml`, `/llms.txt`, or `.md` companions |
 | `meta.test.ts` | Page titles use `·` separator (no em-dash anywhere in any rendered `<title>`); OG/Twitter image fallback; canonical URLs; nav active state; footer has 6 links (5 socials + RSS, with RSS pointing to `/rss.xml`); hero and footer social labels, URLs, and order; RSS auto-discovery `<link rel="alternate">` on every page; Posts index titles for page 1 and page 2; post-detail og:image and twitter:image use the absolute feature image URL |
 | `json-ld.test.ts` | `schema.org/Person` JSON-LD on homepage; `schema.org/Photograph` JSON-LD on photo detail pages; `schema.org/Article` JSON-LD on post detail pages (headline, url, datePublished, image, author/publisher); sanity test for posts without a feature image |
 | `rss.test.ts` | `/rss.xml` is RSS 2.0; channel title contains "Mike Lapidakis" + "Writing" with no em-dash; ≥23 items; every link is `/posts/<slug>/`; every item has a feature-image `<enclosure>` with `image/jpeg` or `image/png` MIME; pubDates parse and are descending; drafts excluded; no `draft`/`published`/`empty-coffee` literal categories |
 
-Photo and collection expectations in the build tests are derived from `src/content/photos` via `tests/helpers/photos.ts`, so re-syncing from Glass needs no test edits. **Adding/removing published posts** still needs manual updates: **adding/removing published posts** · the post detail dir count (currently 23) and pagination expectations need to track.
+Photo and collection expectations in the build tests are derived from `src/content/photos` via `tests/helpers/photos.ts`, so re-syncing from Glass needs no test edits. **Adding/removing published posts** still needs manual updates: the post detail dir count (currently 24), sitemap `<loc>` count, RSS item floor, and pagination expectations need to track.
 
 ## Pending
 
 - Scheduled Glass sync (e.g. a GitHub Action that runs `npm run sync` and opens a PR or commits)
-- 301 redirects from empty.coffee to mike.lapidak.is/posts (with `cacheing → caching` remap for one URL)
+- Confirm the `workers/empty-coffee-redirects` Worker is deployed and bound to the `empty.coffee` zone (code exists; live status unverified)
 - Vault → repo posts sync script (so future writing flows from Obsidian without manual export)
 - Custom Giscus theme CSS (paper/ink palette parity inside the iframe) — currently using giscus's built-in `light` / `dark`. To wire a custom theme: host CSS at `/public/giscus-{light,dark}.css`, point `themeLight`/`themeDark` in `src/config/site.ts` at absolute URLs, and re-add `security.allowedDomains: [{ hostname: 'giscus.app', protocol: 'https' }]` in `astro.config.mjs` so Astro's dev `secFetchMiddleware` doesn't 403 the cross-origin stylesheet fetch.
 - Weight-token cleanup: the kit serves Parisine only at 400/700, so the 300/500/600 weights used in CSS render as 400/700 (browsers snap to nearest). Either collapse the tokens in `global.css` + the design.md weight table to 400/700, or deliberately add Parisine Clair/Gris/Sombre (separate families, not weights)

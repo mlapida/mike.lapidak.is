@@ -18,7 +18,7 @@ npm install
 npm run dev          # http://localhost:4321
 npm run build        # production build → dist/
 npm run preview      # preview built output locally
-npx vitest run       # 237 tests across 10 files (build tests need a dist/ first)
+npx vitest run       # 11 test files; build tests need a dist/ first
 ```
 
 The build disables Astro telemetry so it does not require a writable home
