@@ -302,6 +302,7 @@ Photo and collection expectations in the build tests are derived from `src/conte
 ## Pending
 
 - Scheduled Glass sync (e.g. a GitHub Action that runs `npm run sync` and opens a PR or commits)
+- Confirm the `workers/empty-coffee-redirects` Worker is deployed and bound to the `empty.coffee` zone (code exists; live status unverified)
 - Vault → repo posts sync script (so future writing flows from Obsidian without manual export)
 - Custom Giscus theme CSS (paper/ink palette parity inside the iframe) — currently using giscus's built-in `light` / `dark`. To wire a custom theme: host CSS at `/public/giscus-{light,dark}.css`, point `themeLight`/`themeDark` in `src/config/site.ts` at absolute URLs, and re-add `security.allowedDomains: [{ hostname: 'giscus.app', protocol: 'https' }]` in `astro.config.mjs` so Astro's dev `secFetchMiddleware` doesn't 403 the cross-origin stylesheet fetch.
 - Weight-token cleanup: the kit serves Parisine only at 400/700, so the 300/500/600 weights used in CSS render as 400/700 (browsers snap to nearest). Either collapse the tokens in `global.css` + the design.md weight table to 400/700, or deliberately add Parisine Clair/Gris/Sombre (separate families, not weights)
