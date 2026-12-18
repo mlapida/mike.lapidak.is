@@ -88,9 +88,9 @@ describe('sitemap-0.xml', () => {
   it('total <loc> count matches pages, photos, collections and posts', () => {
     // 4 top-level (/, /photography/, /posts/, /work/)
     // + one per photo + one per collection (both from synced Glass content)
-    // + 24 post details + 2 pagination pages (/posts/2/, /posts/3/)
+    // + 25 post details + 2 pagination pages (/posts/2/, /posts/3/)
     const matches = sitemap0.match(/<loc>/g);
-    expect(matches?.length).toBe(4 + PHOTO_SLUGS.length + COLLECTION_SLUGS.length + 24 + 2);
+    expect(matches?.length).toBe(4 + PHOTO_SLUGS.length + COLLECTION_SLUGS.length + 25 + 2);
   });
 
   it('all <loc> entries start with https://mike.lapidak.is', () => {

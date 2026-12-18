@@ -1,8 +1,9 @@
 ---
 type: post
-status: draft
+status: published
 title: "How I Built FamilyOS: One Durable Object per Household"
 description: "The architecture behind FamilyOS, the system my family runs on: Cloudflare Workers, one Durable Object per household, an MCP server for agents, and a family agent that reads mail without acting on it."
+publish_date: 2026-12-17
 feature_image: /post-images/how-i-built-familyos/feature.jpg
 slug: how-i-built-familyos
 author: Mike Lapidakis
