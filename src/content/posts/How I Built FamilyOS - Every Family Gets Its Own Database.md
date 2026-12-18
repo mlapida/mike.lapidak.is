@@ -1,8 +1,8 @@
 ---
 type: post
 status: published
-title: "How I Built FamilyOS: One Durable Object per Household"
-description: "The architecture behind FamilyOS, the system my family runs on: Cloudflare Workers, one Durable Object per household, an MCP server for agents, and a family agent that reads mail without acting on it."
+title: "How I Built FamilyOS: Every Family Gets Its Own Database"
+description: "The architecture behind FamilyOS, the system my family runs on: every family in its own isolated database on Cloudflare, an MCP server for agents, and a family agent that reads mail without acting on it."
 publish_date: 2026-12-17
 feature_image: /post-images/how-i-built-familyos/feature.jpg
 slug: how-i-built-familyos
@@ -30,11 +30,13 @@ A family system holds the most sensitive data I have. Where the kids are after s
 
 That rules out the usual shape of a side project. A single Postgres with a `household_id` column, a REST API, and a bearer token for "the AI" is fine until an agent reads a prompt-injected email, or I forget one `WHERE` clause. I wanted the safe path to be the only path.
 
-![FamilyOS architecture: clients reach an edge Worker, which calls the household Durable Object over RPC. Around it sit the D1 directory, R2, Queues, the Alfred object, AI Gateway, the identity provider, and the homelab backup](/post-images/how-i-built-familyos/architecture.webp)
+![FamilyOS architecture: clients reach an edge Worker, which calls the household's own database server over RPC. Around it sit the D1 directory, R2, Queues, the Alfred object, AI Gateway, the identity provider, and the homelab backup](/post-images/how-i-built-familyos/architecture.webp)
 
-## One database per household
+## Every family gets its own database
 
-The obvious design is one D1 database with a `household_id` on every row. I went with one Durable Object per household instead, each holding that family's data in its own SQLite.
+The obvious design is one big database with a `household_id` column on every row, and every query remembering to filter by it. I went the other way. Every family gets its own small database, running in its own little server, and nothing else lives in it.
+
+On Cloudflare that building block is called a Durable Object: a tiny stateful server with its own private SQLite, addressed by an ID. FamilyOS creates one per household. All of a family's reads and writes go through that one instance.
 
 Three things fall out of that:
 
@@ -54,7 +56,7 @@ Every operation in FamilyOS is a `defineCommand`: input schema, output schema, p
 
 Adding a feature means adding commands. No surface gets hand-written glue, so no surface gets a hand-written bug in its permission check.
 
-Commands run in three steps around one transaction. Durable Object transactions are synchronous and Web Crypto is async, so a command can't encrypt inside its transaction. So: prepare (validate, encrypt, no reads), apply (one sync transaction for the check, write, change log, undo revision, and audit row), then after (notices, push).
+Commands run in three steps around one transaction. Those per-family transactions are synchronous and Web Crypto is async, so a command can't encrypt inside its transaction. So: prepare (validate, encrypt, no reads), apply (one sync transaction for the check, write, change log, undo revision, and audit row), then after (notices, push).
 
 ![The three steps of every command: prepare (async validation and encryption), apply (one synchronous transaction for the permission check, write, change log, undo revision and audit row), and after (notices and push)](/post-images/how-i-built-familyos/pipeline.webp)
  The audit log is hash-chained with a small synchronous SHA-256 inside the core, tested against the FIPS vectors, because the chain has to grow inside the same transaction as the write.
