@@ -1,8 +1,8 @@
 ---
 type: post
 status: published
-title: "How I Built FamilyOS: Every Family Gets Its Own Database"
-description: "The architecture behind FamilyOS, the system my family runs on: every family in its own isolated database on Cloudflare, an MCP server for agents, and a family agent that reads mail without acting on it."
+title: "How I Built FamilyOS"
+description: "The architecture behind FamilyOS, the system my family runs on: one database on Cloudflare that decides every request, an MCP server for agents, and a family agent that reads mail without acting on it."
 publish_date: 2026-12-17
 feature_image: /post-images/how-i-built-familyos/feature.jpg
 slug: how-i-built-familyos
@@ -22,31 +22,27 @@ I built it with Claude. Not "Claude wrote some functions." Claude owned the plan
 
 The full architecture, with clickable diagrams and an interactive permission walk-through, is [here](https://claude.ai/artifact/DPTvPPVoiwjZrt3FGxupHG). This post is the short version: the decisions that mattered and why.
 
-![Five client surfaces (web app, iOS app, AI agents over MCP, Apple's Calendar and Contacts, a wall display) pass through one edge Worker into a single household object where every permission is decided](/post-images/how-i-built-familyos/overview.webp)
+![Five client surfaces (web app, iOS app, AI agents over MCP, Apple's Calendar and Contacts, a wall display) pass through one edge Worker into one family database where every permission is decided](/post-images/how-i-built-familyos/overview.webp)
 
 ## The constraint
 
 A family system holds the most sensitive data I have. Where the kids are after school. Medical notes. Account numbers. Who has a key to the house. And I wanted agents (Claude, ChatGPT, my own) reading and writing all of it.
 
-That rules out the usual shape of a side project. A single Postgres with a `household_id` column, a REST API, and a bearer token for "the AI" is fine until an agent reads a prompt-injected email, or I forget one `WHERE` clause. I wanted the safe path to be the only path.
+That rules out the usual shape of a side project. A database, a REST API, and one bearer token for "the AI" is fine until an agent reads a prompt-injected email and does what it says, with my permissions. I wanted the safe path to be the only path.
 
-![FamilyOS architecture: clients reach an edge Worker, which calls the household's own database server over RPC. Around it sit the D1 directory, R2, Queues, the Alfred object, AI Gateway, the identity provider, and the homelab backup](/post-images/how-i-built-familyos/architecture.webp)
+![FamilyOS architecture: clients reach an edge Worker, which calls the family database over RPC. Around it sit a small routing index, R2, Queues, the Alfred object, AI Gateway, the identity provider, and the homelab backup](/post-images/how-i-built-familyos/architecture.webp)
 
-## Every family gets its own database
+## One family, one database, one place to decide
 
-The obvious design is one big database with a `household_id` column on every row, and every query remembering to filter by it. I went the other way. Every family gets its own small database, running in its own little server, and nothing else lives in it.
-
-On Cloudflare that building block is called a Durable Object: a tiny stateful server with its own private SQLite, addressed by an ID. FamilyOS creates one per household. All of a family's reads and writes go through that one instance.
+All of my family's data lives in one place: a single small server on Cloudflare with its own private SQLite database. Cloudflare calls that building block a Durable Object. Every read and every write from every app, agent, and device goes through it, and it's the only thing that decides whether a request is allowed.
 
 Three things fall out of that:
 
-- **Isolation by construction.** A query physically can't reach another family's rows. There's no clause to forget.
+- **One gatekeeper.** There's no second copy of the permission logic in an app or a token cache to drift out of sync. If the database server says no, the answer is no.
 - **Real transactions.** Check the permission, check the version, write, append to the change log and the audit log. One synchronous transaction.
-- **Realtime and reminders for free.** The object holds hibernating WebSockets and an alarm that re-arms for the next due reminder.
+- **Realtime and reminders for free.** The server holds hibernating WebSockets and an alarm that re-arms for the next due reminder.
 
-The cost is real. Migrations run per object on wake. Cross-household lookups (which household does this sign-in belong to?) need a small D1 directory. I had to write the nightly export and restore myself. The directory holds routing only, never family content.
-
-![Shared database versus one object per household. In the shared database, one missed WHERE clause reads another family's rows. With an object per household, no query can name the other family's object](/post-images/how-i-built-familyos/household.webp)
+The cost is real. Migrations run on wake instead of in a deploy step. I had to write the nightly export and restore myself. A small D1 index sits beside it to route sign-ins and tokens, and it holds no family content.
 
 I'd make the same trade again. It's a boundary I never have to remember.
 
@@ -65,7 +61,7 @@ Two build checks keep this honest. `check:registry` refuses any command with a m
 
 ## Agents never exceed their person
 
-FamilyOS is its own small OAuth 2.1 authorization server, behind my self-hosted identity provider (passkeys only). Every device and agent gets its own grant I can see and revoke. Whether a grant is still valid is decided in the household object on every request, not in a token cache.
+FamilyOS is its own small OAuth 2.1 authorization server, behind my self-hosted identity provider (passkeys only). Every device and agent gets its own grant I can see and revoke. Whether a grant is still valid is decided in the family database on every request, not in a token cache.
 
 An agent acts as a person, never as itself. It sees what that person sees and nothing more. When one agent hands a request to Alfred, the effective rights are the intersection of three things: the member's role, Alfred's fixed ceiling, and the calling agent's grant. Intersection, never union. An agent can't use Alfred to reach what its own grant lacks.
 
@@ -91,7 +87,7 @@ Undo is real because previous values live in a short-lived revision store, separ
 
 ## Alfred reads mail without acting on it
 
-Alfred is FamilyOS's own agent. It writes a morning note, reorders Today, handles mail that arrives, and answers in the app or over iMessage. Every run acts for exactly one member. There is no Alfred with household-wide reach.
+Alfred is FamilyOS's own agent. It writes a morning note, reorders Today, handles mail that arrives, and answers in the app or over iMessage. Every run acts for exactly one member. There is no Alfred that can see everything.
 
 Alfred reads more untrusted text than anything else in the system: every inbound mail, web pages, subscribed calendars. And Alfred has memory. A remembered injection is a persistent one. So the defense is structural, not a better prompt.
 
@@ -109,15 +105,15 @@ Here's what that looks like when Alfred, after reading a mail, tries to save a m
 
 ![The permission gates in order: grant constraint, role, scope and ceiling, visibility, taint, step-up, tier. For Alfred after reading a mail, saving a memory passes the first four and is refused at taint](/post-images/how-i-built-familyos/gates.webp)
 
-Alfred started on open-weight models on Workers AI with zero data retention. Claude is in the menu now through AI Gateway, behind a `ModelPort` so the loop doesn't care. Budgets are per household and per member per day.
+Alfred started on open-weight models on Workers AI with zero data retention. Claude is in the menu now through AI Gateway, behind a `ModelPort` so the loop doesn't care. Budgets are per member per day, under a family-wide cap.
 
 ## Encryption that knows where it belongs
 
-Sensitive fields, connector credentials, and the vault use AES-256-GCM with envelope encryption. One key-encryption key per environment wraps per-household data keys, one per purpose. I set each KEK myself, straight into my password manager, never through an agent. A Workers secret can't be read back, so the offline copy is what makes backups restorable.
+Sensitive fields, connector credentials, and the vault use AES-256-GCM with envelope encryption. One key-encryption key per environment wraps a set of data keys, one per purpose. I set each KEK myself, straight into my password manager, never through an agent. A Workers secret can't be read back, so the offline copy is what makes backups restorable.
 
-The part I like most is the additional authenticated data. It names the household, purpose, table, column, row, and key id. Copy a ciphertext to another row, column, or household and it fails to decrypt instead of being read as something else. A stolen database without the KEK reads nothing sensitive.
+The part I like most is the additional authenticated data. It names the purpose, table, column, row, and key id. Copy a ciphertext to another row or column and it fails to decrypt instead of being read as something else. A stolen database without the KEK reads nothing sensitive.
 
-![Key hierarchy: a per-environment key-encryption key wraps per-household data keys for fields, credentials, vault, attachments and blind indexes. Each ciphertext carries a format byte, key id and nonce, and its authenticated data names the household, purpose, table, column, row and key id](/post-images/how-i-built-familyos/keys.webp)
+![Key hierarchy: a per-environment key-encryption key wraps data keys for fields, credentials, vault, attachments and blind indexes. Each ciphertext carries a format byte, key id and nonce, and its authenticated data names the purpose, table, column, row and key id](/post-images/how-i-built-familyos/keys.webp)
 
 ## The server decides, the clients draw
 
@@ -125,9 +121,9 @@ A standing rule: card logic, Alfred logic, and anything dynamic live on the serv
 
 ![Two redrawn FamilyOS Today screens with sample data. The parent profile shows events, dinner, house maintenance and family messages. The kid profile shows jobs left, allowance balance, next event and a reading streak](/post-images/how-i-built-familyos/today.webp)
 
-The e-paper board on the wall takes this all the way. The household object renders the whole 1-bit picture and the ESP32 firmware just shows it. Its key can only read what the whole family sees. Changing the board is a deploy, not a reflash.
+The e-paper board on the wall takes this all the way. The family database renders the whole 1-bit picture and the ESP32 firmware just shows it. Its key can only read what the whole family sees. Changing the board is a deploy, not a reflash.
 
-CalDAV and CardDAV run inside the household object too, so Apple Calendar and Contacts sync natively. Every write still goes through the same commands.
+CalDAV and CardDAV run inside the family database too, so Apple Calendar and Contacts sync natively. Every write still goes through the same commands.
 
 The same server-first rule shapes how agents connect and how Alfred explains itself. Consent is one choice, and the tool list an agent sees shrinks to match. Alfred's answers keep their provenance (which model, which tools, what got held for a tap) behind one small glyph.
 
@@ -153,4 +149,4 @@ When I wrote about [Deckard](/posts/icloud-mcp-server-deckard/), I said the floo
 
 ## What's next
 
-FamilyOS is private and built for one family, so there's no repo to link. The patterns are the point: one object per tenant, one command registry for every surface, intersection for delegation, taint in the executor instead of the prompt. If you're putting agents on top of anything sensitive, steal them.
+FamilyOS is private and built for one family, so there's no repo to link. The patterns are the point: one gatekeeper for all the data, one command registry for every surface, intersection for delegation, taint in the executor instead of the prompt. If you're putting agents on top of anything sensitive, steal them.
