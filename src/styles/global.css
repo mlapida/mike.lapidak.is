@@ -49,11 +49,6 @@
 
   --color-link:         var(--color-accent);
   --color-link-hover:   var(--color-accent-hover);
-
-  /* Enamel plate: the ML monogram. Inverts with the theme so the
-     mark never disappears into the page. */
-  --color-plate:        light-dark(var(--ink-900), var(--ink-100));
-  --color-plate-text:   light-dark(var(--paper-100), var(--ink-900));
 }
 
 /* Browsers without light-dark() (Safari before 17.5, Chrome before
@@ -67,8 +62,6 @@
     --color-text-muted:   var(--ink-450);
     --color-accent:       var(--forest-600);
     --color-accent-hover: var(--forest-700);
-    --color-plate:        var(--ink-900);
-    --color-plate-text:   var(--paper-100);
   }
 }
 
@@ -81,7 +74,7 @@
      Paris Métro signage system). The kit serves 400 and 700,
      roman and italic. Nothing else.
    - Italic accent: Adobe Caslon Pro Italic. Pull-quotes, year
-     labels, photo captions, the ML monogram. Never roman.
+     labels, photo captions. Never roman.
    ============================================================ */
 :root {
   --font-display: 'parisine-std', system-ui, -apple-system, 'Segoe UI', sans-serif;
