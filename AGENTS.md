@@ -195,10 +195,10 @@ The original feature/hero images were imported via a one-shot script (deleted af
 
 Both ship via the Adobe Fonts kit `mjy4jau`:
 
-- **Display + body:** Parisine (`parisine-std`) — humanist sans designed for the Paris Métro signage system. Used at weights 300 / 400 / 500 / 600 / 700.
+- **Display + body:** Parisine (`parisine-std`) — humanist sans designed for the Paris Métro signage system. Used at 400 and 700, the only weights the kit serves.
 - **Italic accent:** Adobe Caslon Pro Italic (`adobe-caslon-pro`). Pull-quotes, year labels, blockquotes, photo captions, the ML monogram. Never roman, never body. Falls back to `'Big Caslon', 'Hoefler Text', Georgia, serif` if the kit fails to load.
 
-Loaded via `<link rel="stylesheet" href="https://use.typekit.net/mjy4jau.css">` in `Base.astro`. CSS variables in `global.css`: `--font-display`, `--font-body`, `--font-accent`.
+Loaded via `<link rel="stylesheet" href="https://use.typekit.net/mjy4jau.css">` in `Base.astro`. CSS variables in `global.css`: `--font-display`, `--font-body`, `--font-accent`. Sizes come from the ten `--text-*` roles and weights from `--weight-regular` / `--weight-bold` (see `docs/design.md`).
 
 ## Color System
 
@@ -207,6 +207,9 @@ All colors are CSS custom properties in `src/styles/global.css`:
 - `--color-surface` / `--color-border` · cards, dividers
 - `--color-text` / `--color-text-muted`
 - `--color-accent` / `--color-accent-hover` · forest green `#3a6347`
+- `--color-plate` / `--color-plate-text` · the ML monogram plate
+
+Each semantic token is defined once with `light-dark()`; `color-scheme` (OS default, pinned by `data-theme`) picks the side.
 
 ## SEO
 
@@ -305,5 +308,4 @@ Photo and collection expectations in the build tests are derived from `src/conte
 - 301 redirects from empty.coffee to mike.lapidak.is/posts (with `cacheing → caching` remap for one URL)
 - Vault → repo posts sync script (so future writing flows from Obsidian without manual export)
 - Custom Giscus theme CSS (paper/ink palette parity inside the iframe) — currently using giscus's built-in `light` / `dark`. To wire a custom theme: host CSS at `/public/giscus-{light,dark}.css`, point `themeLight`/`themeDark` in `src/config/site.ts` at absolute URLs, and re-add `security.allowedDomains: [{ hostname: 'giscus.app', protocol: 'https' }]` in `astro.config.mjs` so Astro's dev `secFetchMiddleware` doesn't 403 the cross-origin stylesheet fetch.
-- Weight-token cleanup: the kit serves Parisine only at 400/700, so the 300/500/600 weights used in CSS render as 400/700 (browsers snap to nearest). Either collapse the tokens in `global.css` + the design.md weight table to 400/700, or deliberately add Parisine Clair/Gris/Sombre (separate families, not weights)
 - Polaroid talk thumbnails on /work (pre-approved in design.md, needs session/venue imagery)

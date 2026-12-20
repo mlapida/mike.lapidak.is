@@ -280,8 +280,8 @@ const jsonLd = {
     display: inline-flex;
     align-items: center;
     gap: 0.4em;
-    font-size: 0.85rem;
-    font-weight: 500;
+    font-size: var(--text-ui);
+    font-weight: var(--weight-regular);
     color: var(--color-text-muted);
     text-decoration: none;
     transition: color var(--dur-fast) ease;
@@ -295,8 +295,8 @@ const jsonLd = {
 
   /* Title */
   .meta-title {
-    font-size: clamp(1.75rem, 3vw, 2.5rem);
-    font-weight: 700;
+    font-size: var(--text-display-sm);
+    font-weight: var(--weight-bold);
     letter-spacing: -0.02em;
     line-height: 1.1;
     margin: 0;
@@ -308,7 +308,7 @@ const jsonLd = {
   .meta-location {
     font-family: var(--font-accent);
     font-style: italic;
-    font-size: 1rem;
+    font-size: var(--text-body);
     color: var(--color-text-muted);
     margin: 0;
     display: flex;
@@ -339,23 +339,23 @@ const jsonLd = {
   /* EXIF keeps uppercase: it reads as camera-plate engraving here,
      but respects the 0.75rem microtext floor. */
   .exif-label {
-    font-size: 0.75rem;
-    font-weight: 500;
+    font-size: var(--text-micro);
+    font-weight: var(--weight-regular);
     text-transform: uppercase;
     letter-spacing: 0.1em;
     color: var(--color-text-muted);
   }
 
   .exif-value {
-    font-size: 0.875rem;
+    font-size: var(--text-ui);
     color: var(--color-text);
-    font-weight: 400;
+    font-weight: var(--weight-regular);
   }
 
   /* Map */
   .photo-map {
     height: 200px;
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-control);
     overflow: hidden;
     border: 1px solid var(--color-border);
   }
@@ -363,7 +363,7 @@ const jsonLd = {
   /* Glass permalink */
   .glass-link {
     margin: 0;
-    font-size: 0.8rem;
+    font-size: var(--text-meta);
   }
 
   .glass-link a {
@@ -402,7 +402,7 @@ const jsonLd = {
     display: inline-flex;
     align-items: center;
     gap: 0.35em;
-    font-size: 0.8rem;
+    font-size: var(--text-meta);
     color: var(--color-text-muted);
     text-decoration: none;
     transition: color var(--dur-fast) ease;

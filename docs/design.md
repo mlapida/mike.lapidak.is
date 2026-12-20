@@ -33,7 +33,8 @@ decision, not a default.
 Two families, one role each:
 
 - **Display + body:** `parisine-std` (Adobe Fonts kit `mjy4jau`).
-  Used at every weight. Body text defaults to 400.
+  Regular 400 and bold 700, the two weights the kit serves. Body
+  text defaults to 400.
 - **Italic accent:** `adobe-caslon-pro` italic. Used **only italic, only
   as accent**: pull quotes, year labels in the writing list, post
   blockquotes, post ledes, photo captions (grid overlays and the
@@ -46,18 +47,42 @@ CSS variables: `--font-display`, `--font-body`, `--font-accent` (in
 `global.css`). Don't hardcode font-family values in component CSS;
 reference the variables.
 
-### Body weight rules
+### Weights
+
+Two, because the kit serves two: `--weight-regular` (400) and
+`--weight-bold` (700). The old 300, 500 and 600 tokens are gone; the
+browser was already snapping them to 400 and 700, so they only
+described a hierarchy that never rendered.
 
 | Weight | Use |
 |---|---|
-| 300 (light) | Hero bio, page descriptions, post excerpts. Anywhere ≤3 sentences in a calm reading context. |
-| 400 (regular) | Long-form articles, mobile, form labels, anywhere the reader has work to do. |
-| 500 (medium) | Nav active link, buttons, link emphasis. |
-| 600 (semibold) | H3, spotlight + collection card titles. |
-| 700 (bold) | H1, H2, hero name, page titles. Structural and confident. |
+| 400 (regular) | Body, descriptions, nav, links, tags, meta. The default. |
+| 700 (bold) | H1 to H3, hero name, page titles, card titles, list titles (post rows), section labels. |
 
-300 looks fragile on a phone in sunlight; the rule above keeps it where
-it works. The `.display` class defaults to 700.
+Emphasis below bold comes from size, color, or Caslon italic. If a
+design wants a middle weight, add Parisine Gris or Sombre to the kit
+first (they are separate families), then add a token.
+
+### Type scale
+
+Ten roles in `global.css`, named for the job. Component CSS takes
+`font-size` from these. A raw `rem` in a component is a design
+decision that needs a reason (the nav monogram glyph and the mobile
+hero clamp are the current exceptions); `em` sizes inside prose stay
+relative.
+
+| Token | Size | Use |
+|---|---|---|
+| `--text-micro` | 12px | The floor. Eyebrows, tags, EXIF labels |
+| `--text-meta` | 13px | Dates, captions, footer, line-disc numerals |
+| `--text-ui` | 14px | Nav, buttons, list descriptions |
+| `--text-body` | 16px | Default reading size |
+| `--text-lead` | 18px | Post prose, hero bio, post-row titles, script labels |
+| `--text-title-sm` | 22px | Card and spotlight titles, post lede, prose h3 |
+| `--text-title` | 28px | Section card labels, prose h2 |
+| `--text-display-sm` | 32 to 40px | Post and photo titles |
+| `--text-display` | 36 to 68px | Page titles |
+| `--text-hero` | 48 to 80px | Hero name, 404 |
 
 ### Microtext floor
 
@@ -80,6 +105,7 @@ it — pick the right tier:
    only; if you need two digits, the page has too many sections.
 3. **Script label** (`.label-script` in `global.css`): Caslon italic,
    lowercase, muted (or accent green when it tags a link surface).
+   One size everywhere, `--text-lead`; don't shrink it per component.
    Soft metadata: "writing" on the homepage, "recently shot",
    "collection" on collection cards, spotlight/talk types, skill
    group labels, pager direction words, the `/posts/` year labels.
@@ -105,7 +131,7 @@ homepage and the page headers. The hero name stays large open type
 Cards share the squared-corner half of this language: section cards,
 collection cards, spotlight cards, talk items, and post pager plates
 all have **no border-radius**. Rounded corners survive only on small
-utilitarian surfaces (thumbnails `--radius-xs`/`--radius-sm`, buttons,
+utilitarian surfaces (thumbnails and buttons `--radius-control`,
 tags `--radius-pill`, the photo-detail map).
 
 ## Wayfinding
@@ -131,10 +157,19 @@ Semantic tokens in `global.css`:
 - `--color-bg` / `--color-surface` / `--color-border`
 - `--color-text` / `--color-text-muted`
 - `--color-accent` / `--color-accent-hover` (forest green `#3a6347`)
+- `--color-plate` / `--color-plate-text` (the monogram plate; inverts
+  with the theme)
 
-Dark mode is a real parallel system, not an inversion. Every token has
-a dark counterpart under `[data-theme="dark"]`.
+Dark mode is a real parallel system, not an inversion. Each role is
+written **once** as `light-dark(light, dark)`; `color-scheme` picks
+the side, following the OS by default and pinned by `data-theme`.
+Don't add a second block of dark values. An `@supports not` fallback
+gives browsers without `light-dark()` the light theme.
 
+Hover moves away from the ground in both themes: darker on paper,
+lighter on ink. (Dark hover used to go darker, to about 4.3:1.)
+
+Raw palette steps exist only where a semantic token points at them.
 Don't hardcode hex values; use the semantic tokens.
 
 ## Spacing, radii, shadows
@@ -142,10 +177,15 @@ Don't hardcode hex values; use the semantic tokens.
 All tokens defined in `global.css`. Use them — don't introduce raw
 `rem` values for things that have a token.
 
-- Spacing: `--space-1` through `--space-20` (4px grid).
-- Radii: `--radius-xs` (thumbs, monogram), `--radius-sm` (buttons,
-  nav links), `--radius-md` (cards), `--radius-lg` (section cards),
-  `--radius-pill` (tags only).
+- Spacing: 4px grid, named for the job: `--space-hair` (4),
+  `--space-tight` (8), `--space-stack` (12), `--space-base` (16),
+  `--space-gutter` (24), `--space-card` (28), `--space-block` (48),
+  `--space-section` (72). Component paddings are not migrated to
+  these yet; use them for new work.
+- Radii: three roles. `--radius-none` (cards, plates, pagers),
+  `--radius-control` (thumbnails, monogram, buttons, nav links, map,
+  code), `--radius-pill` (tags only). `--radius-full` is for line
+  discs.
 - Shadows: **three named roles, not a scale.** Most surfaces have NO
   shadow. Don't invent a fourth.
   - `--shadow-soft` — profile photo, gentle resting lift

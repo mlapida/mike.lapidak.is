@@ -206,7 +206,7 @@ const collections = [...collectionMap.entries()].sort(
   .empty-state {
     padding: 4rem 0;
     color: var(--color-text-muted);
-    font-size: 0.95rem;
+    font-size: var(--text-body);
   }
 
   .gallery-wrapper {
@@ -226,8 +226,8 @@ const collections = [...collectionMap.entries()].sort(
   .section-eyebrow {
     font-family: var(--font-accent);
     font-style: italic;
-    font-weight: 400;
-    font-size: 1.05rem;
+    font-weight: var(--weight-regular);
+    font-size: var(--text-lead);
     text-transform: lowercase;
     letter-spacing: 0.01em;
     color: var(--color-accent);
@@ -299,16 +299,16 @@ const collections = [...collectionMap.entries()].sort(
   .card-eyebrow {
     font-family: var(--font-accent);
     font-style: italic;
-    font-weight: 400;
-    font-size: 0.95rem;
+    font-weight: var(--weight-regular);
+    font-size: var(--text-lead);
     text-transform: lowercase;
     letter-spacing: 0.01em;
     color: var(--color-accent);
   }
 
   .card-title {
-    font-size: var(--fs-mid);
-    font-weight: var(--weight-semibold);
+    font-size: var(--text-title-sm);
+    font-weight: var(--weight-bold);
     letter-spacing: -0.02em;
     color: var(--color-text);
     margin: 0;
@@ -316,13 +316,13 @@ const collections = [...collectionMap.entries()].sort(
   }
 
   .card-count {
-    font-size: 0.8rem;
+    font-size: var(--text-meta);
     color: var(--color-text-muted);
     margin-top: 0.1rem;
   }
 
   .card-arrow {
-    font-size: 0.78rem;
+    font-size: var(--text-meta);
     color: var(--color-accent);
     margin-top: 0.5rem;
     opacity: 0;
@@ -415,8 +415,8 @@ const collections = [...collectionMap.entries()].sort(
 
   .photo-title {
     color: #fff;
-    font-weight: 500;
-    font-size: 0.875rem;
+    font-weight: var(--weight-regular);
+    font-size: var(--text-ui);
     line-height: 1.3;
   }
 
@@ -425,7 +425,7 @@ const collections = [...collectionMap.entries()].sort(
     font-family: var(--font-accent);
     font-style: italic;
     color: rgba(255,255,255,0.75);
-    font-size: 0.85rem;
+    font-size: var(--text-ui);
     margin-top: 0.2rem;
   }
 

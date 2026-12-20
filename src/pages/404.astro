@@ -37,7 +37,7 @@ import Footer from '../components/Footer.astro';
   }
 
   .terminus__code {
-    font-size: var(--fs-5xl);
+    font-size: var(--text-hero);
     letter-spacing: var(--tracking-tight);
     margin: 0 0 0.5rem;
     color: var(--color-text);
@@ -46,14 +46,14 @@ import Footer from '../components/Footer.astro';
   .terminus__note {
     font-family: var(--font-accent);
     font-style: italic;
-    font-size: 1.35rem;
+    font-size: var(--text-title-sm);
     color: var(--color-text-muted);
     margin: 0 0 1.5rem;
   }
 
   .terminus__desc {
-    font-size: 1rem;
-    font-weight: var(--weight-light);
+    font-size: var(--text-body);
+    font-weight: var(--weight-regular);
     color: var(--color-text-muted);
     line-height: 1.65;
     max-width: 480px;
@@ -69,8 +69,8 @@ import Footer from '../components/Footer.astro';
   }
 
   .terminus__link {
-    font-size: 0.875rem;
-    font-weight: 500;
+    font-size: var(--text-ui);
+    font-weight: var(--weight-regular);
     color: var(--color-accent);
     transition: color var(--dur-fast) ease;
   }

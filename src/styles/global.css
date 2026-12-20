@@ -1,100 +1,85 @@
 @import "tailwindcss";
 
 /* ============================================================
-   BASE PALETTE — raw tokens, modern earth tones
+   BASE PALETTE — raw tokens, modern earth tones.
+   Only steps a semantic token points at live here. If a raw
+   step has no semantic consumer, delete it.
    ============================================================ */
 :root {
-  --paper-50:  #fcfaf6;
   --paper-100: #f8f6f1;
-  --paper-200: #f1ede5;
   --paper-300: #edeae3;
   --paper-400: #d6d1c8;
 
   --ink-900: #1a1814;
-  --ink-800: #1b1916;
   --ink-700: #252320;
   --ink-600: #37332d;
-  --ink-500: #545049;
   --ink-450: #6e6760; /* muted text on paper · 5.15:1 on bg, 4.63:1 on surface (AA) */
-  --ink-400: #78716a;
   --ink-300: #9e9890;
-  --ink-200: #d6d1c8;
   --ink-100: #f0ede6;
 
-  --forest-900: #1f3527;
   --forest-700: #2b4b36;
   --forest-600: #3a6347;
-  --forest-500: #4a8a5c;
   --forest-400: #5a9c6f;
-  --forest-200: #b7d3bf;
-  --forest-100: #dceadf;
+  --forest-300: #7db58f; /* dark-theme hover · about 7.5:1 on ink-900 */
 }
 
 /* ============================================================
-   SEMANTIC COLOR TOKENS — light theme (default)
+   SEMANTIC COLOR TOKENS — each role is written once as
+   light-dark(light, dark). The theme is chosen by color-scheme:
+   it follows the OS by default, and the data-theme attribute
+   (set by the inline script in Base.astro and the Nav toggle)
+   pins it. Don't add a second copy of the dark values.
    ============================================================ */
 :root {
+  color-scheme: light dark;
+
   --nav-height: 3.25rem;
 
-  --color-bg:           var(--paper-100);
-  --color-surface:      var(--paper-300);
-  --color-surface-alt:  var(--paper-200);
-  --color-border:       var(--paper-400);
-  --color-border-soft:  rgba(214, 209, 200, 0.55);
+  --color-bg:           light-dark(var(--paper-100), var(--ink-900));
+  --color-surface:      light-dark(var(--paper-300), var(--ink-700));
+  --color-border:       light-dark(var(--paper-400), var(--ink-600));
 
-  --color-text:         var(--ink-800);
-  --color-text-muted:   var(--ink-450);
-  --color-text-subtle:  rgba(120, 113, 106, 0.7); /* decorative separators only, never text */
+  --color-text:         light-dark(var(--ink-900), var(--ink-100));
+  --color-text-muted:   light-dark(var(--ink-450), var(--ink-300));
 
-  --color-accent:       var(--forest-600);
-  --color-accent-hover: var(--forest-700);
-  --color-accent-soft:  rgba(58, 99, 71, 0.08);
+  --color-accent:       light-dark(var(--forest-600), var(--forest-400));
+  /* Hover moves away from the ground in both themes: darker on
+     paper, lighter on ink. (Dark used to go darker, to 4.3:1.) */
+  --color-accent-hover: light-dark(var(--forest-700), var(--forest-300));
 
-  --color-link:         var(--forest-600);
-  --color-link-hover:   var(--forest-700);
+  --color-link:         var(--color-accent);
+  --color-link-hover:   var(--color-accent-hover);
+
+  /* Enamel plate: the ML monogram. Inverts with the theme so the
+     mark never disappears into the page. */
+  --color-plate:        light-dark(var(--ink-900), var(--ink-100));
+  --color-plate-text:   light-dark(var(--paper-100), var(--ink-900));
 }
 
-/* ============================================================
-   SEMANTIC COLOR TOKENS — dark theme
-   ============================================================ */
-[data-theme="dark"] {
-  --color-bg:           var(--ink-900);
-  --color-surface:      var(--ink-700);
-  --color-surface-alt:  #2d2a26;
-  --color-border:       var(--ink-600);
-  --color-border-soft:  rgba(55, 51, 45, 0.55);
-
-  --color-text:         var(--ink-100);
-  --color-text-muted:   var(--ink-300);
-  --color-text-subtle:  rgba(158, 152, 144, 0.7);
-
-  --color-accent:       var(--forest-400);
-  --color-accent-hover: var(--forest-500);
-  --color-accent-soft:  rgba(90, 156, 111, 0.10);
-
-  --color-link:         var(--forest-400);
-  --color-link-hover:   var(--forest-500);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --color-bg:          var(--ink-900);
-    --color-surface:     var(--ink-700);
-    --color-surface-alt: #2d2a26;
-    --color-border:      var(--ink-600);
-    --color-text:        var(--ink-100);
-    --color-text-muted:  var(--ink-300);
-    --color-accent:      var(--forest-400);
-    --color-accent-hover:var(--forest-500);
-    --color-link:        var(--forest-400);
-    --color-link-hover:  var(--forest-500);
+/* Browsers without light-dark() (Safari before 17.5, Chrome before
+   123) get the light theme rather than no colors at all. */
+@supports not (color: light-dark(#000, #fff)) {
+  :root {
+    --color-bg:           var(--paper-100);
+    --color-surface:      var(--paper-300);
+    --color-border:       var(--paper-400);
+    --color-text:         var(--ink-900);
+    --color-text-muted:   var(--ink-450);
+    --color-accent:       var(--forest-600);
+    --color-accent-hover: var(--forest-700);
+    --color-plate:        var(--ink-900);
+    --color-plate-text:   var(--paper-100);
   }
 }
+
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"]  { color-scheme: dark; }
 
 /* ============================================================
    FONTS — both via Adobe Fonts kit mjy4jau
    - Display & body: Parisine (humanist sans, designed for the
-     Paris Métro signage system). Used at 300/400/500/600/700.
+     Paris Métro signage system). The kit serves 400 and 700,
+     roman and italic. Nothing else.
    - Italic accent: Adobe Caslon Pro Italic. Pull-quotes, year
      labels, photo captions, the ML monogram. Never roman.
    ============================================================ */
@@ -106,21 +91,21 @@
 }
 
 /* ============================================================
-   TYPE SCALE — fluid where it matters.
-   Middle of the scale has real, distinguishable steps:
-   0.95 -> 1.05 -> 1.35 -> 1.6.
+   TYPE SCALE — ten roles, named for the job. Component CSS
+   takes font-size from these; a raw rem value in a component
+   is a design decision, not a default (see docs/design.md).
    ============================================================ */
 :root {
-  --fs-xs:   0.7rem;
-  --fs-sm:   0.78rem;
-  --fs-base: 0.875rem;
-  --fs-md:   0.95rem;
-  --fs-lg:   1.05rem;
-  --fs-mid:  1.35rem;
-  --fs-2xl:  1.6rem;
-  --fs-3xl:  clamp(2rem, 4vw, 2.5rem);
-  --fs-4xl:  clamp(2.25rem, 7vw, 4.25rem);
-  --fs-5xl:  clamp(3rem, 7vw, 5rem);
+  --text-micro:      0.75rem;    /* 12px · the floor. Eyebrows, tags, EXIF */
+  --text-meta:       0.8125rem;  /* 13px · dates, captions, footer */
+  --text-ui:         0.875rem;   /* 14px · nav, buttons, descriptions in lists */
+  --text-body:       1rem;       /* 16px · default reading size */
+  --text-lead:       1.125rem;   /* 18px · prose, hero bio, list titles, script labels */
+  --text-title-sm:   1.375rem;   /* 22px · card + spotlight titles */
+  --text-title:      1.75rem;    /* 28px · section card labels, prose h2 */
+  --text-display-sm: clamp(2rem, 4vw, 2.5rem);      /* post + photo titles */
+  --text-display:    clamp(2.25rem, 7vw, 4.25rem);  /* page titles */
+  --text-hero:       clamp(3rem, 7vw, 5rem);        /* hero name, 404 */
 
   --tracking-tight:   -0.025em;
   --tracking-snug:    -0.01em;
@@ -132,40 +117,34 @@
   --leading-body:  1.6;
   --leading-prose: 1.75;
 
-  --weight-light:    300;
-  --weight-regular:  400;
-  --weight-medium:   500;
-  --weight-semibold: 600;
-  --weight-bold:     700;
+  /* Two weights, because the kit serves two. Emphasis below bold
+     comes from size, color, or Caslon italic, not a middle weight. */
+  --weight-regular: 400;
+  --weight-bold:    700;
 }
 
 /* ============================================================
-   SPACING — 4px grid (Tailwind defaults)
+   SPACING — 4px grid, named for the job
    ============================================================ */
 :root {
-  --space-1:  0.25rem;
-  --space-2:  0.5rem;
-  --space-3:  0.75rem;
-  --space-4:  1rem;
-  --space-5:  1.25rem;
-  --space-6:  1.5rem;
-  --space-8:  2rem;
-  --space-10: 2.5rem;
-  --space-12: 3rem;
-  --space-16: 4rem;
-  --space-20: 5rem;
+  --space-hair:    0.25rem;  /*  4 */
+  --space-tight:   0.5rem;   /*  8 */
+  --space-stack:   0.75rem;  /* 12 · inside cards */
+  --space-base:    1rem;     /* 16 */
+  --space-gutter:  1.5rem;   /* 24 · container pad, grid gaps */
+  --space-card:    1.75rem;  /* 28 · card pad */
+  --space-block:   3rem;     /* 48 · between blocks */
+  --space-section: 4.5rem;   /* 72 · sections */
 }
 
 /* ============================================================
-   RADIUS — pin to the role, not the size
+   RADIUS — three roles. Cards, plates and pagers are square.
    ============================================================ */
 :root {
-  --radius-xs:   0.25rem;  /* thumbnails, brand mark */
-  --radius-sm:   0.3rem;   /* buttons, nav links */
-  --radius-md:   0.4rem;   /* cards */
-  --radius-lg:   0.5rem;   /* section cards */
-  --radius-pill: 2rem;     /* tags */
-  --radius-full: 9999px;
+  --radius-none:    0;
+  --radius-control: 0.25rem;  /* thumbnails, buttons, nav links, map, code */
+  --radius-pill:    2rem;     /* tags only */
+  --radius-full:    9999px;   /* line discs */
 }
 
 /* ============================================================
@@ -276,10 +255,10 @@ img {
   padding: 0.5rem 0.9rem;
   background: var(--color-bg);
   color: var(--color-text);
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-size: var(--text-ui);
+  font-weight: var(--weight-regular);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
 }
 
 .skip-link:focus-visible {
@@ -297,7 +276,7 @@ img {
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-control);
 }
 
 /* ============================================================
@@ -305,7 +284,7 @@ img {
    ============================================================ */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-body);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
   line-height: var(--leading-snug);
   color: var(--color-text);
 }
@@ -335,8 +314,8 @@ h1, h2, h3, h4, h5, h6 {
   background: var(--color-text);
   color: var(--color-bg);
   font-family: var(--font-display);
-  font-size: 0.8rem;
-  font-weight: var(--weight-semibold);
+  font-size: var(--text-meta);
+  font-weight: var(--weight-bold);
   font-variant-numeric: tabular-nums;
   line-height: 1;
   flex-shrink: 0;
@@ -345,8 +324,8 @@ h1, h2, h3, h4, h5, h6 {
 .label-script {
   font-family: var(--font-accent);
   font-style: italic;
-  font-weight: 400;
-  font-size: 1.05rem;
+  font-weight: var(--weight-regular);
+  font-size: var(--text-lead);
   letter-spacing: 0.01em;
   text-transform: lowercase;
   color: var(--color-text-muted);
@@ -387,8 +366,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .page-eyebrow {
-  font-size: 0.75rem;
-  font-weight: var(--weight-medium);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-regular);
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
   color: var(--color-text-muted);
@@ -401,7 +380,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .page-title {
   font-family: var(--font-display);
-  font-size: var(--fs-4xl);
+  font-size: var(--text-display);
   font-weight: var(--weight-bold);
   letter-spacing: var(--tracking-tight);
   line-height: 1.08;
@@ -410,9 +389,9 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .page-desc {
-  font-size: 1rem;
+  font-size: var(--text-body);
   color: var(--color-text-muted);
-  font-weight: var(--weight-light);
+  font-weight: var(--weight-regular);
   line-height: 1.65;
   max-width: 480px;
   margin: 0;
@@ -422,8 +401,8 @@ h1, h2, h3, h4, h5, h6 {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.75rem;
-  font-weight: var(--weight-medium);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-regular);
   text-transform: uppercase;
   letter-spacing: var(--tracking-eyebrow);
   color: var(--color-accent);
@@ -509,5 +488,5 @@ h1, h2, h3, h4, h5, h6 {
    ============================================================ */
 .leaflet-container {
   font-family: var(--font-body);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-control);
 }
