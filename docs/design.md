@@ -33,12 +33,13 @@ decision, not a default.
 Two families, one role each:
 
 - **Display + body:** `parisine-std` (Adobe Fonts kit `mjy4jau`).
-  Used at every weight. Body text defaults to 400.
+  Regular 400 and bold 700, the two weights the kit serves. Body
+  text defaults to 400.
 - **Italic accent:** `adobe-caslon-pro` italic. Used **only italic, only
   as accent**: pull quotes, year labels in the writing list, post
   blockquotes, post ledes, photo captions (grid overlays and the
   detail-page location line), tier-3 labels (see Label system), the
-  hero role line, pager direction labels, the ML monogram. Never
+  hero role line, pager direction labels. Never
   roman, never body — emphasized words inside running prose stay
   Parisine italic.
 
@@ -46,18 +47,42 @@ CSS variables: `--font-display`, `--font-body`, `--font-accent` (in
 `global.css`). Don't hardcode font-family values in component CSS;
 reference the variables.
 
-### Body weight rules
+### Weights
+
+Two, because the kit serves two: `--weight-regular` (400) and
+`--weight-bold` (700). The old 300, 500 and 600 tokens are gone; the
+browser was already snapping them to 400 and 700, so they only
+described a hierarchy that never rendered.
 
 | Weight | Use |
 |---|---|
-| 300 (light) | Hero bio, page descriptions, post excerpts. Anywhere ≤3 sentences in a calm reading context. |
-| 400 (regular) | Long-form articles, mobile, form labels, anywhere the reader has work to do. |
-| 500 (medium) | Nav active link, buttons, link emphasis. |
-| 600 (semibold) | H3, spotlight + collection card titles. |
-| 700 (bold) | H1, H2, hero name, page titles. Structural and confident. |
+| 400 (regular) | Body, descriptions, nav, links, tags, meta. The default. |
+| 700 (bold) | H1 to H3, hero name, page titles, card titles, list titles (post rows), section labels. |
 
-300 looks fragile on a phone in sunlight; the rule above keeps it where
-it works. The `.display` class defaults to 700.
+Emphasis below bold comes from size, color, or Caslon italic. If a
+design wants a middle weight, add Parisine Gris or Sombre to the kit
+first (they are separate families), then add a token.
+
+### Type scale
+
+Ten roles in `global.css`, named for the job. Component CSS takes
+`font-size` from these. A raw `rem` in a component is a design
+decision that needs a reason (the mobile hero clamp is the current
+exception); `em` sizes inside prose stay
+relative.
+
+| Token | Size | Use |
+|---|---|---|
+| `--text-micro` | 12px | The floor. Eyebrows, tags, EXIF labels |
+| `--text-meta` | 13px | Dates, captions, footer, line-disc numerals |
+| `--text-ui` | 14px | Nav, buttons, list descriptions |
+| `--text-body` | 16px | Default reading size |
+| `--text-lead` | 18px | Post prose, hero bio, post-row titles, script labels |
+| `--text-title-sm` | 22px | Card and spotlight titles, post lede, prose h3 |
+| `--text-title` | 28px | Section card labels, prose h2 |
+| `--text-display-sm` | 32 to 40px | Post and photo titles |
+| `--text-display` | 36 to 68px | Page titles |
+| `--text-hero` | 48 to 80px | Hero name, 404 |
 
 ### Microtext floor
 
@@ -80,6 +105,7 @@ it — pick the right tier:
    only; if you need two digits, the page has too many sections.
 3. **Script label** (`.label-script` in `global.css`): Caslon italic,
    lowercase, muted (or accent green when it tags a link surface).
+   One size everywhere, `--text-lead`; don't shrink it per component.
    Soft metadata: "writing" on the homepage, "recently shot",
    "collection" on collection cards, spotlight/talk types, skill
    group labels, pager direction words, the `/posts/` year labels.
@@ -87,25 +113,37 @@ it — pick the right tier:
 EXIF labels on photo detail pages keep uppercase at 0.75rem — they
 read as camera-plate engraving there, which is the point.
 
-## Plates
+## The mark
 
-The enamel station plate is the brand surface, scaled from the ML
-monogram in the nav: ink ground, paper letters, squared corners, a
-hairline frame inset (the double-edge of a RATP plate). Used by:
+The logo is **LAP**: the nickname, drawn as three single-line capitals
+the way a pantograph engraves a camera top plate. A 6 unit band through
+the middle of the letters sits 3 units to the right, like a subject
+seen through a focusing aid a moment before it is sharp. It is drawn,
+not typeset, so it depends on no font.
 
-- The nav monogram (the origin of the language)
-- Favicons and the default OG card
+- **Split is the resting state.** In the nav the band slides into
+  register on hover and focus, and back out on leave. This is the
+  mark's only motion.
+- **Ink only.** The mark takes `--color-text`. No accent color, no
+  plate behind it in the nav, no full stop after it.
+- **Don't change the geometry by eye.** Shift 3, band 6, stroke 2.4 on
+  a 20 unit cap height. Shift 2 reads as a rendering fault; 4.5 breaks
+  the A.
+- **Long form:** `M. LAPIDAKIS` in the same lettering, unsplit, with
+  `M. LAP` in ink and the rest of the surname stepped back. For the
+  social card and anywhere off the site.
+- **Small sizes:** the split letters stop working below 32px. From 16
+  to 48px the favicon splits the **plate** instead and keeps a whole
+  L. From 64px up (touch icon) it is the full split LAP on a square
+  ink plate.
 
-**Keep plates small.** A full-size hero name plate was tried and
-rejected: at heading scale the box reads as a UI element, not
-signage, and it breaks the heading-size relationship between the
-homepage and the page headers. The hero name stays large open type
-(`clamp(3rem, 7vw, 5rem)`, bigger than any `.page-title`).
+`scripts/build-brand-assets.mjs` holds the geometry and regenerates
+the favicons and the social card. `Nav.astro` inlines the same path.
 
 Cards share the squared-corner half of this language: section cards,
 collection cards, spotlight cards, talk items, and post pager plates
 all have **no border-radius**. Rounded corners survive only on small
-utilitarian surfaces (thumbnails `--radius-xs`/`--radius-sm`, buttons,
+utilitarian surfaces (thumbnails and buttons `--radius-control`,
 tags `--radius-pill`, the photo-detail map).
 
 ## Wayfinding
@@ -132,9 +170,16 @@ Semantic tokens in `global.css`:
 - `--color-text` / `--color-text-muted`
 - `--color-accent` / `--color-accent-hover` (forest green `#3a6347`)
 
-Dark mode is a real parallel system, not an inversion. Every token has
-a dark counterpart under `[data-theme="dark"]`.
+Dark mode is a real parallel system, not an inversion. Each role is
+written **once** as `light-dark(light, dark)`; `color-scheme` picks
+the side, following the OS by default and pinned by `data-theme`.
+Don't add a second block of dark values. An `@supports not` fallback
+gives browsers without `light-dark()` the light theme.
 
+Hover moves away from the ground in both themes: darker on paper,
+lighter on ink. (Dark hover used to go darker, to about 4.3:1.)
+
+Raw palette steps exist only where a semantic token points at them.
 Don't hardcode hex values; use the semantic tokens.
 
 ## Spacing, radii, shadows
@@ -142,10 +187,15 @@ Don't hardcode hex values; use the semantic tokens.
 All tokens defined in `global.css`. Use them — don't introduce raw
 `rem` values for things that have a token.
 
-- Spacing: `--space-1` through `--space-20` (4px grid).
-- Radii: `--radius-xs` (thumbs, monogram), `--radius-sm` (buttons,
-  nav links), `--radius-md` (cards), `--radius-lg` (section cards),
-  `--radius-pill` (tags only).
+- Spacing: 4px grid, named for the job: `--space-hair` (4),
+  `--space-tight` (8), `--space-stack` (12), `--space-base` (16),
+  `--space-gutter` (24), `--space-card` (28), `--space-block` (48),
+  `--space-section` (72). Component paddings are not migrated to
+  these yet; use them for new work.
+- Radii: three roles. `--radius-none` (cards, plates, pagers),
+  `--radius-control` (thumbnails, buttons, nav links, map,
+  code), `--radius-pill` (tags only). `--radius-full` is for line
+  discs.
 - Shadows: **three named roles, not a scale.** Most surfaces have NO
   shadow. Don't invent a fourth.
   - `--shadow-soft` — profile photo, gentle resting lift
@@ -202,11 +252,8 @@ Deliberately minimal. No icons in body copy. Chrome only.
 
 - **Used today:** sun + moon SVGs hand-inlined in `Nav.astro`. RSS
   icon in the writing-page header. Favicons.
-- **The ML monogram** in italic Adobe Caslon Pro serves as the brand
-  mark. In the nav it's pure type; the favicons, SVG favicon, and the
-  default OG card carry rendered glyph-outline versions of the same
-  mark (italic serif on the ink plate), regenerated by script — see
-  the git history of `public/favicon.svg` for provenance.
+- **The LAP mark** is an inline SVG in the nav; the favicons and the
+  default OG card are generated from the same geometry (see The mark).
 - **No emoji.** Not anywhere.
 - **No icon font.** No Font Awesome, no Material Icons.
 - **No filled / duotone icons.** Stroke icons only.

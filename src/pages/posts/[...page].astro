@@ -125,8 +125,8 @@ const isFirstPage = page.currentPage === 1;
 
   .posts__year {
     font-family: var(--font-accent);
-    font-weight: 400;
-    font-size: 1.05rem;
+    font-weight: var(--weight-regular);
+    font-size: var(--text-lead);
     font-style: italic;
     letter-spacing: 0.01em;
     color: var(--color-text-muted);
@@ -171,7 +171,7 @@ const isFirstPage = page.currentPage === 1;
   .posts__thumb {
     width: 4.5rem;
     height: 4.5rem;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-control);
     overflow: hidden;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
@@ -194,20 +194,20 @@ const isFirstPage = page.currentPage === 1;
   }
 
   .posts__date {
-    font-size: 0.75rem;
+    font-size: var(--text-micro);
     color: var(--color-text-muted);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
   .posts__tag {
-    font-size: 0.75rem;
+    font-size: var(--text-micro);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     color: var(--color-text-muted);
     padding: 0.1rem 0.5rem;
-    border-radius: 2rem;
-    font-weight: 400;
+    border-radius: var(--radius-pill);
+    font-weight: var(--weight-regular);
     letter-spacing: 0.01em;
     white-space: nowrap;
   }
@@ -218,8 +218,8 @@ const isFirstPage = page.currentPage === 1;
 
   .posts__post-title {
     font-family: var(--font-body);
-    font-weight: 500;
-    font-size: 1rem;
+    font-weight: var(--weight-bold);
+    font-size: var(--text-lead);
     line-height: 1.4;
     margin: 0 0 0.25rem;
     transition: color var(--dur-fast) ease;
@@ -227,7 +227,7 @@ const isFirstPage = page.currentPage === 1;
   }
 
   .posts__desc {
-    font-size: 0.875rem;
+    font-size: var(--text-ui);
     color: var(--color-text-muted);
     line-height: 1.5;
     margin: 0;
@@ -255,8 +255,8 @@ const isFirstPage = page.currentPage === 1;
   }
 
   .posts__pager-link {
-    font-size: 0.85rem;
-    font-weight: 500;
+    font-size: var(--text-ui);
+    font-weight: var(--weight-regular);
     color: var(--color-accent);
     transition: color var(--dur-fast) ease;
   }
@@ -268,7 +268,7 @@ const isFirstPage = page.currentPage === 1;
   }
 
   .posts__pager-counter {
-    font-size: 0.78rem;
+    font-size: var(--text-meta);
     color: var(--color-text-muted);
     font-variant-numeric: tabular-nums;
     text-align: center;
@@ -296,7 +296,7 @@ const isFirstPage = page.currentPage === 1;
     }
 
     .posts__pager-link {
-      font-size: 0.8rem;
+      font-size: var(--text-meta);
     }
   }
 </style>

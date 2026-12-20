@@ -7,18 +7,31 @@ const links = [
 ];
 
 const current = Astro.url.pathname;
+
+// The LAP mark: single-line capitals on a 20 unit cap height. The band
+// through the middle sits 3 units right at rest (see docs/design.md).
+const lapPath = 'M0 0V20H10M13 20L21 0L29 20M16 12.5H26M33.5 20V0H39A5.5 5.5 0 0 1 39 11H33.5';
 ---
 <nav class="nav">
   <div class="container">
     <div class="nav__inner">
       <a href="/" class="nav__brand" aria-label="Mike Lapidakis, home">
-        <span class="nav__brand-mark">ML</span>
+        <svg class="nav__brand-mark" viewBox="-2 -2 51.5 24" width="56" height="26" aria-hidden="true" focusable="false">
+          <defs>
+            <clipPath id="lap-rest"><rect x="-2" y="-2" width="51.5" height="9.5" /><rect x="-2" y="13.5" width="51.5" height="8.5" /></clipPath>
+            <clipPath id="lap-band"><rect x="-2" y="7.5" width="51.5" height="6" /></clipPath>
+          </defs>
+          <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path clip-path="url(#lap-rest)" d={lapPath} />
+            <g clip-path="url(#lap-band)"><path class="nav__brand-band" d={lapPath} /></g>
+          </g>
+        </svg>
       </a>
       <ul class="nav__links" role="list">
         {links.map(link => {
           const isActive = current === link.href || (link.href !== '/' && current.startsWith(link.href));
           return (
-            <li>
+            <li class:list={{ 'nav__item--home': link.href === '/' }}>
               <a href={link.href} class:list={['nav__link', { 'nav__link--active': isActive }]}>
                 {link.label}
                 {isActive && <span class="nav__link-dot" aria-hidden="true" />}
@@ -104,26 +117,25 @@ const current = Astro.url.pathname;
 
 
   .nav__brand-mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-accent);
-    font-weight: 400;
-    font-style: italic;
-    font-size: 1.05rem;
-    letter-spacing: -0.01em;
-    font-optical-sizing: auto;
-    color: var(--color-bg);
-    background: var(--color-text);
-    width: 2rem;
-    height: 2rem;
-    border-radius: var(--radius-xs);
-    transition: background-color var(--dur-fast) ease;
+    display: block;
+    width: 3.5rem;
+    height: 1.625rem;
+    color: var(--color-text);
+  }
+
+  /* Split at rest: the band sits 3 user units out of register. */
+  .nav__brand-band {
+    transform: translateX(3px);
+    transition: transform var(--dur-base) var(--ease-out-soft);
+  }
+
+  .nav__brand:focus-visible .nav__brand-band {
+    transform: translateX(0);
   }
 
   @media (hover: hover) {
-    .nav__brand:hover .nav__brand-mark {
-      background-color: var(--color-accent);
+    .nav__brand:hover .nav__brand-band {
+      transform: translateX(0);
     }
   }
 
@@ -135,17 +147,25 @@ const current = Astro.url.pathname;
     padding: 0;
   }
 
+  /* Narrow phones: the mark is already the home link, and four links
+     plus the toggle do not fit beside it. */
+  @media (max-width: 28rem) {
+    .nav__item--home {
+      display: none;
+    }
+  }
+
   .nav__link {
     position: relative;
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    font-size: 0.875rem;
-    font-weight: 400;
+    font-size: var(--text-ui);
+    font-weight: var(--weight-regular);
     color: var(--color-text-muted);
     letter-spacing: 0.01em;
     padding: 0.35rem 0.6rem;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-control);
     transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease;
   }
 
@@ -158,7 +178,7 @@ const current = Astro.url.pathname;
 
   .nav__link--active {
     color: var(--color-text);
-    font-weight: 500;
+    font-weight: var(--weight-regular);
   }
 
   .nav__link-dot {
@@ -179,7 +199,7 @@ const current = Astro.url.pathname;
     border: none;
     background: transparent;
     color: var(--color-text-muted);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-control);
     cursor: pointer;
     transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease;
     flex-shrink: 0;

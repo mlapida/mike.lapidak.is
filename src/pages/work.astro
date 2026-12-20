@@ -185,7 +185,7 @@ const profileJsonLd = {
     <!-- Contact -->
     <section class="work-section work-section--last">
       <div class="container">
-        <h2 class="section-label"><span class="line-disc" aria-hidden="true">6</span>Get in Touch</h2>
+        <h2 class="section-label"><span class="line-disc" aria-hidden="true">6</span>Get in touch</h2>
         <p class="contact-text">
           Open to interesting conversations about cloud architecture, security,
           generative AI, and team leadership.
@@ -222,8 +222,8 @@ const profileJsonLd = {
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    font-size: 0.95rem;
-    font-weight: var(--weight-semibold);
+    font-size: var(--text-body);
+    font-weight: var(--weight-bold);
     letter-spacing: -0.01em;
     color: var(--color-text);
     margin: 0 0 1.75rem;
@@ -250,14 +250,14 @@ const profileJsonLd = {
   }
 
   .job__company {
-    font-size: 1.05rem;
-    font-weight: 500;
+    font-size: var(--text-lead);
+    font-weight: var(--weight-regular);
     margin: 0 0 0.2rem;
     letter-spacing: -0.01em;
   }
 
   .job__role {
-    font-size: 0.875rem;
+    font-size: var(--text-ui);
     color: var(--color-text-muted);
     margin: 0;
   }
@@ -271,25 +271,25 @@ const profileJsonLd = {
   }
 
   .job__period {
-    font-size: 0.8rem;
+    font-size: var(--text-meta);
     color: var(--color-text-muted);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
 
   .job__location {
-    font-size: 0.75rem;
+    font-size: var(--text-micro);
     color: var(--color-text-muted);
     white-space: nowrap;
   }
 
   .job__desc {
-    font-size: 0.95rem;
+    font-size: var(--text-body);
     line-height: 1.7;
     color: var(--color-text);
     margin: 0;
     max-width: 620px;
-    font-weight: 300;
+    font-weight: var(--weight-regular);
   }
 
   .job__tags {
@@ -303,13 +303,13 @@ const profileJsonLd = {
 
   /* Tags */
   .tag {
-    font-size: 0.75rem;
+    font-size: var(--text-micro);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     color: var(--color-text-muted);
     padding: 0.2rem 0.65rem;
-    border-radius: 2rem;
-    font-weight: 400;
+    border-radius: var(--radius-pill);
+    font-weight: var(--weight-regular);
     letter-spacing: 0.01em;
   }
 
@@ -323,8 +323,8 @@ const profileJsonLd = {
   .skill-group__label {
     font-family: var(--font-accent);
     font-style: italic;
-    font-weight: 400;
-    font-size: 1rem;
+    font-weight: var(--weight-regular);
+    font-size: var(--text-lead);
     text-transform: lowercase;
     letter-spacing: 0.01em;
     color: var(--color-text-muted);
@@ -359,20 +359,20 @@ const profileJsonLd = {
   .talk-type {
     font-family: var(--font-accent);
     font-style: italic;
-    font-weight: 400;
-    font-size: 0.95rem;
+    font-weight: var(--weight-regular);
+    font-size: var(--text-lead);
     text-transform: lowercase;
     letter-spacing: 0.01em;
     color: var(--color-accent);
   }
 
   .talk-title {
-    font-weight: 500;
-    font-size: 0.95rem;
+    font-weight: var(--weight-regular);
+    font-size: var(--text-body);
   }
 
   .talk-desc {
-    font-size: 0.82rem;
+    font-size: var(--text-meta);
     color: var(--color-text-muted);
     line-height: 1.6;
     margin: 0;
@@ -386,7 +386,7 @@ const profileJsonLd = {
   }
 
   .talk-meta {
-    font-size: 0.82rem;
+    font-size: var(--text-meta);
     color: var(--color-text-muted);
   }
 
@@ -397,8 +397,8 @@ const profileJsonLd = {
   }
 
   .talk-link {
-    font-size: 0.75rem;
-    font-weight: 500;
+    font-size: var(--text-micro);
+    font-weight: var(--weight-regular);
     color: var(--color-accent);
     white-space: nowrap;
   }
@@ -411,12 +411,12 @@ const profileJsonLd = {
 
   /* Contact */
   .contact-text {
-    font-size: 1rem;
+    font-size: var(--text-body);
     color: var(--color-text);
     max-width: 440px;
     margin: 0 0 1.5rem;
     line-height: 1.65;
-    font-weight: 300;
+    font-weight: var(--weight-regular);
   }
 
   .contact-links {
@@ -425,8 +425,8 @@ const profileJsonLd = {
   }
 
   .contact-link {
-    font-size: 0.9rem;
-    font-weight: 500;
+    font-size: var(--text-body);
+    font-weight: var(--weight-regular);
     color: var(--color-accent);
   }
 
@@ -461,16 +461,16 @@ const profileJsonLd = {
   .spotlight-type {
     font-family: var(--font-accent);
     font-style: italic;
-    font-weight: 400;
-    font-size: 0.95rem;
+    font-weight: var(--weight-regular);
+    font-size: var(--text-lead);
     text-transform: lowercase;
     letter-spacing: 0.01em;
     color: var(--color-accent);
   }
 
   .spotlight-title {
-    font-size: var(--fs-mid);
-    font-weight: var(--weight-semibold);
+    font-size: var(--text-title-sm);
+    font-weight: var(--weight-bold);
     letter-spacing: -0.02em;
     line-height: 1.2;
     margin: 0;
@@ -478,11 +478,12 @@ const profileJsonLd = {
   }
 
   .spotlight-desc {
-    font-size: 0.82rem;
+    font-size: var(--text-meta);
     color: var(--color-text-muted);
     line-height: 1.6;
     margin: 0;
-    flex-grow: 1;
+    /* No flex-grow here: a stretched line-clamp box shows a sliced
+       fifth line. The footer's margin-top: auto does the pinning. */
     display: -webkit-box;
     -webkit-line-clamp: 4;
     -webkit-box-orient: vertical;
@@ -494,13 +495,13 @@ const profileJsonLd = {
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    margin-top: 0.25rem;
+    margin-top: auto;
     padding-top: 0.75rem;
     border-top: 1px solid var(--color-border);
   }
 
   .spotlight-meta {
-    font-size: 0.75rem;
+    font-size: var(--text-micro);
     color: var(--color-text-muted);
   }
 
@@ -511,8 +512,8 @@ const profileJsonLd = {
   }
 
   .spotlight-link {
-    font-size: 0.75rem;
-    font-weight: 500;
+    font-size: var(--text-micro);
+    font-weight: var(--weight-regular);
     color: var(--color-accent);
     white-space: nowrap;
   }

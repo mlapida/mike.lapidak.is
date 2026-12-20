@@ -211,8 +211,8 @@ const personJsonLd = {
   }
 
   .hero__name {
-    font-size: clamp(3rem, 7vw, 5rem);
-    font-weight: 700;
+    font-size: var(--text-hero);
+    font-weight: var(--weight-bold);
     margin: 0 0 1.25rem;
     letter-spacing: -0.025em;
     color: var(--color-text);
@@ -222,19 +222,19 @@ const personJsonLd = {
   .hero__role {
     font-family: var(--font-accent);
     font-style: italic;
-    font-size: 1.05rem;
+    font-size: var(--text-lead);
     color: var(--color-text-muted);
     margin: 0 0 1.5rem;
-    font-weight: 400;
+    font-weight: var(--weight-regular);
   }
 
   .hero__bio {
-    font-size: 1.05rem;
+    font-size: var(--text-lead);
     color: var(--color-text);
     max-width: 520px;
     margin: 0 0 2rem;
     line-height: 1.75;
-    font-weight: 300;
+    font-weight: var(--weight-regular);
   }
 
   .hero__links {
@@ -264,8 +264,8 @@ const personJsonLd = {
   }
 
   .hero__link {
-    font-size: 0.875rem;
-    font-weight: 500;
+    font-size: var(--text-ui);
+    font-weight: var(--weight-regular);
     color: var(--color-text-muted);
     transition: color var(--dur-fast) ease;
   }
@@ -294,9 +294,9 @@ const personJsonLd = {
   }
 
   .section-more {
-    font-size: 0.8rem;
+    font-size: var(--text-meta);
     color: var(--color-accent);
-    font-weight: 500;
+    font-weight: var(--weight-regular);
   }
 
   .post-list {
@@ -335,7 +335,7 @@ const personJsonLd = {
   .post-thumb {
     width: 4.5rem;
     height: 4.5rem;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-control);
     overflow: hidden;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
@@ -365,7 +365,7 @@ const personJsonLd = {
   }
 
   .post-date {
-    font-size: 0.75rem;
+    font-size: var(--text-micro);
     color: var(--color-text-muted);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
@@ -381,27 +381,27 @@ const personJsonLd = {
   }
 
   .post-cat {
-    font-size: 0.75rem;
+    font-size: var(--text-micro);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     color: var(--color-text-muted);
     padding: 0.1rem 0.5rem;
-    border-radius: 2rem;
-    font-weight: 400;
+    border-radius: var(--radius-pill);
+    font-weight: var(--weight-regular);
     letter-spacing: 0.01em;
   }
 
   /* Same row spec as /posts/ so the two list surfaces read identically */
   .post-title {
-    font-weight: 500;
-    font-size: 1rem;
+    font-weight: var(--weight-bold);
+    font-size: var(--text-lead);
     line-height: 1.4;
     transition: color var(--dur-fast) ease;
     margin: 0;
   }
 
   .post-desc {
-    font-size: 0.875rem;
+    font-size: var(--text-ui);
     color: var(--color-text-muted);
     margin: 0;
     line-height: 1.5;
@@ -490,20 +490,20 @@ const personJsonLd = {
   }
 
   .section-card__script {
-    font-size: 0.95rem;
+    font-size: var(--text-lead);
   }
 
   .section-card__label {
     font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1.6rem;
+    font-weight: var(--weight-bold);
+    font-size: var(--text-title);
     letter-spacing: -0.02em;
     line-height: 1;
     color: var(--color-text);
   }
 
   .section-card__desc {
-    font-size: 0.85rem;
+    font-size: var(--text-ui);
     color: var(--color-text-muted);
     line-height: 1.55;
     align-self: end;
@@ -511,7 +511,7 @@ const personJsonLd = {
   }
 
   .section-card__arrow {
-    font-size: 1rem;
+    font-size: var(--text-body);
     color: var(--color-accent);
     align-self: end;
     transition: transform var(--dur-base) ease;
@@ -526,7 +526,7 @@ const personJsonLd = {
   /* ---- llms.txt callout ---- */
   .llms-callout {
     margin: 1.75rem 0 0;
-    font-size: 0.8rem;
+    font-size: var(--text-meta);
     color: var(--color-text-muted);
     text-align: center;
     line-height: 1.5;
@@ -534,7 +534,7 @@ const personJsonLd = {
 
   .llms-callout a {
     color: var(--color-accent);
-    font-weight: 500;
+    font-weight: var(--weight-regular);
     font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
     transition: color var(--dur-fast) ease;
   }
@@ -565,7 +565,7 @@ const personJsonLd = {
     }
 
     .hero__links li + li .hero__link::before {
-      margin: 0 var(--space-1);
+      margin: 0 var(--space-hair);
     }
 
     .section-cards {
