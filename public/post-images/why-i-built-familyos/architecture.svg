@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" role="img" aria-label="Web, iPhone and Mac apps, calendar feeds and agents all pass through one edge layer into a separate database per family, where every action is a registered command with a permission check, an audit log and undo. Files, a directory and sealed nightly backups sit beside it, with a copy pulled home."><style>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" role="img" aria-label="Web, iPhone and Mac apps, calendar feeds and agents all pass through one edge layer into one database per household (one household today), where every action is a registered command with a permission check, an audit log and undo. Files, a directory and sealed nightly backups sit beside it, with a copy pulled home."><style>
 :root{--bg:#f8f6f1;--sf:#edeae3;--bd:#d6d1c8;--ink:#1a1814;--mu:#6e6760;--ac:#3a6347;--acl:#e3ece5;--on:#f8f6f1}
 @media (prefers-color-scheme:dark){:root{--bg:#1a1814;--sf:#252320;--bd:#37332d;--ink:#f0ede6;--mu:#9e9890;--ac:#5a9c6f;--acl:#22322a;--on:#1a1814}}
 text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}

@@ -7,7 +7,7 @@ publish_date: 2026-12-21
 feature_image: /post-images/why-i-built-familyos/feature.jpg
 slug: why-i-built-familyos
 author: Mike Lapidakis
-word_count: 1546
+word_count: 1558
 tags:
   - project
   - ai
@@ -63,11 +63,11 @@ If I switch, I start over. If I use Duet and Hana uses Muse, our agents end up w
 
 FamilyOS keeps the family's data in one place we own. We use it through apps and agents use it through an MCP endpoint, and both hit the same permission checks. In the design doc I described it as one thing with two faces, one human readable and the other agent readable.
 
-![Web, iPhone and Mac apps, calendar feeds and agents all pass through one edge layer into a separate database per family, where every action is a registered command with a permission check, an audit log and undo. Files, a directory and sealed nightly backups sit beside it, with a copy pulled home.](/post-images/why-i-built-familyos/architecture.svg)
+![Web, iPhone and Mac apps, calendar feeds and agents all pass through one edge layer into one database per household (one household today), where every action is a registered command with a permission check, an audit log and undo. Files, a directory and sealed nightly backups sit beside it, with a copy pulled home.](/post-images/why-i-built-familyos/architecture.svg)
 
-Apps and agents take one path in, through the command list and its permission checks, to a database per family.
+Apps and agents take one path in, through the command list and its permission checks, to one database per household. Today there's one household.
 
-Every family gets its own database. I didn't want a family ID column on a shared table, where one missed WHERE clause leaks one family's calendar into another's. With a database per household, there's nothing else in there to leak.
+Each household gets its own database. Today there's one household, ours, but I didn't want a family ID column on a shared table, where one missed WHERE clause leaks one family's calendar into another's. With a database per household, there's nothing else in there to leak.
 
 Every action is a registered command. I define it once, with the permission it needs, and the web app, the iPhone and Mac apps, the REST API and the MCP server all pick it up. When the family asks for something new, it shows up everywhere at once.
 
