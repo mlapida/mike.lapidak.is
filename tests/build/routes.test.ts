@@ -87,12 +87,12 @@ describe('posts collection routes', () => {
     expect(existsSync(distPath('posts', '3', 'index.html'))).toBe(true);
   });
 
-  it('exactly 24 published post detail directories under dist/posts/', () => {
+  it('exactly 25 published post detail directories under dist/posts/', () => {
     const entries = readdirSync(distPath('posts'), { withFileTypes: true });
     const dirs = entries
       .filter(e => e.isDirectory())
       .filter(e => !/^\d+$/.test(e.name)); // exclude pagination dirs
-    expect(dirs.length).toBe(24);
+    expect(dirs.length).toBe(25);
   });
 
   it('every post detail directory has a sibling .md companion route', () => {

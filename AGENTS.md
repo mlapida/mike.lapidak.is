@@ -295,13 +295,13 @@ Run with `npx vitest run` (237 tests across 10 files). Tests require a completed
 
 | File | What it covers |
 |------|---------------|
-| `routes.test.ts` | Top-level pages + `404.html`, all 17 photo detail routes, both collection routes; `/posts/` index + pagination (`/posts/2/`, `/posts/3/`); 24 published post detail dirs; every detail has a sibling `.md` companion; `/rss.xml` exists; post-detail hero renders from `/_astro/feature.*` with srcset + fetchpriority; homepage Writing feed thumbnails are pipeline-generated `/_astro/feature.*.webp` |
+| `routes.test.ts` | Top-level pages + `404.html`, all 17 photo detail routes, both collection routes; `/posts/` index + pagination (`/posts/2/`, `/posts/3/`); 25 published post detail dirs; every detail has a sibling `.md` companion; `/rss.xml` exists; post-detail hero renders from `/_astro/feature.*` with srcset + fetchpriority; homepage Writing feed thumbnails are pipeline-generated `/_astro/feature.*.webp` |
 | `sitemap.test.ts` | `sitemap-index.xml` and `sitemap-0.xml` structure; total `<loc>` count is 49; contains `/posts/`, `/posts/2/`, `/posts/3/`, sample post slugs, all photos and collections; does NOT contain `/rss.xml`, `/llms.txt`, or `.md` companions |
 | `meta.test.ts` | Page titles use `·` separator (no em-dash anywhere in any rendered `<title>`); OG/Twitter image fallback; canonical URLs; nav active state; footer has 6 links (5 socials + RSS, with RSS pointing to `/rss.xml`); hero and footer social labels, URLs, and order; RSS auto-discovery `<link rel="alternate">` on every page; Posts index titles for page 1 and page 2; post-detail og:image and twitter:image use the absolute feature image URL |
 | `json-ld.test.ts` | `schema.org/Person` JSON-LD on homepage; `schema.org/Photograph` JSON-LD on photo detail pages; `schema.org/Article` JSON-LD on post detail pages (headline, url, datePublished, image, author/publisher); sanity test for posts without a feature image |
 | `rss.test.ts` | `/rss.xml` is RSS 2.0; channel title contains "Mike Lapidakis" + "Writing" with no em-dash; ≥23 items; every link is `/posts/<slug>/`; every item has a feature-image `<enclosure>` with `image/jpeg` or `image/png` MIME; pubDates parse and are descending; drafts excluded; no `draft`/`published`/`empty-coffee` literal categories |
 
-Photo and collection expectations in the build tests are derived from `src/content/photos` via `tests/helpers/photos.ts`, so re-syncing from Glass needs no test edits. **Adding/removing published posts** still needs manual updates: **adding/removing published posts** · the post detail dir count (currently 23) and pagination expectations need to track.
+Photo and collection expectations in the build tests are derived from `src/content/photos` via `tests/helpers/photos.ts`, so re-syncing from Glass needs no test edits. **Adding/removing published posts** still needs manual updates: **adding/removing published posts** · the post detail dir count (currently 25) and pagination expectations need to track.
 
 ## Pending
 
